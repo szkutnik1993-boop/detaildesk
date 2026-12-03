@@ -48,33 +48,196 @@
     </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script>document.documentElement.className += ' js';</script>
     <style>
-      :root { --bg: #0e0f11; --card: #17191c; --line: #26292e; --text: #f2f2f0; --muted: #a3a7ae; --gold: #c9a45c; }
+      :root { --bg: #0e0f11; --card: #17191c; --card2: #1d2024; --line: #26292e; --text: #f2f2f0; --muted: #a3a7ae; --gold: #c9a45c; --gold2: #e3c789; --goldsoft: rgba(201,164,92,.14); --ok: #5fbf7a; --warn: #e8974a; }
       * { box-sizing: border-box; }
-      body { margin: 0; background: var(--bg); color: var(--text); font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; line-height: 1.55; }
-      .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
-      header { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; }
-      .brand { font-weight: 800; letter-spacing: 4px; font-size: 18px; }
-      .brand span { color: var(--gold); }
+      html { scroll-behavior: smooth; overflow-x: clip; }
+      body { margin: 0; background: var(--bg); color: var(--text); font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; line-height: 1.55; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
       a { color: inherit; }
-      .login { color: var(--muted); text-decoration: none; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; }
-      .hero { padding: 56px 0 40px; }
-      h1 { font-size: clamp(32px, 6vw, 56px); line-height: 1.08; margin: 0 0 18px; letter-spacing: -0.5px; }
-      h1 em { font-style: normal; color: var(--gold); }
-      .lead { font-size: 19px; color: var(--muted); max-width: 640px; margin: 0 0 30px; }
-      .cta { display: inline-flex; align-items: center; gap: 10px; background: var(--gold); color: #17130b; font-weight: 700; text-decoration: none; padding: 16px 24px; border-radius: 14px; font-size: 17px; }
+      button { font: inherit; color: inherit; }
+      .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+      header.top { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; position: relative; z-index: 2; }
+      .brand { font-weight: 800; letter-spacing: 4px; font-size: 18px; text-decoration: none; }
+      .brand span { color: var(--gold); }
+      .login { color: var(--muted); text-decoration: none; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; font-size: 15px; }
+
+      h1 { font-size: clamp(34px, 6vw, 58px); line-height: 1.05; margin: 0 0 18px; letter-spacing: -1px; }
+      h1 em, h2 em { font-style: normal; color: var(--gold); }
+      h2 { font-size: clamp(28px, 4.4vw, 40px); line-height: 1.1; margin: 0 0 12px; letter-spacing: -.5px; }
+      .kicker { color: var(--gold); font-size: 13px; letter-spacing: 2px; text-transform: uppercase; font-weight: 700; margin: 0 0 10px; }
+      .lead { font-size: 18px; color: var(--muted); max-width: 600px; margin: 0 0 26px; }
+      section { padding: 56px 0; }
+      .cta { display: inline-flex; align-items: center; gap: 10px; background: var(--gold); color: #17130b; font-weight: 700; text-decoration: none; padding: 16px 24px; border-radius: 14px; font-size: 17px; box-shadow: 0 10px 30px -10px rgba(201,164,92,.55); transition: transform .2s, box-shadow .2s; }
+      .cta:hover { transform: translateY(-2px); box-shadow: 0 16px 36px -12px rgba(201,164,92,.7); }
       .note { color: var(--muted); font-size: 14px; margin-top: 12px; }
-      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; padding: 30px 0 50px; }
-      .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+
+      /* ---------- telefon (mockup) ---------- */
+      .phone { position: relative; width: 270px; height: 560px; border-radius: 44px; padding: 11px; background: linear-gradient(145deg, #2c2f34, #0b0c0d 60%); box-shadow: 0 0 0 1.5px #3a3d42 inset, 0 30px 80px -20px rgba(0,0,0,.9); flex: none; }
+      .phone::before { content: ''; position: absolute; top: 20px; left: 50%; width: 84px; height: 24px; margin-left: -42px; background: #000; border-radius: 20px; z-index: 5; }
+      .screen { position: relative; width: 100%; height: 100%; border-radius: 34px; overflow: hidden; background: var(--bg); font-size: 12px; }
+      .scr { position: absolute; inset: 0; padding: 50px 14px 0; opacity: 0; transform: translateX(18px); transition: opacity .6s ease, transform .6s ease; }
+      .scr.on { opacity: 1; transform: none; }
+      .s-h { font-size: 22px; font-weight: 800; letter-spacing: -.3px; }
+      .s-sub { color: var(--muted); font-size: 11px; margin: 0 0 10px; }
+      .s-label { color: var(--muted); font-size: 9.5px; letter-spacing: 1.4px; text-transform: uppercase; margin: 12px 0 6px; }
+      .s-card { background: var(--card); border: 1px solid var(--line); border-radius: 13px; padding: 10px; margin-bottom: 7px; }
+      .s-card.gold { border-color: rgba(201,164,92,.55); }
+      .s-row { display: flex; align-items: center; gap: 9px; }
+      .s-ico { width: 30px; height: 30px; border-radius: 9px; background: var(--goldsoft); color: var(--gold); display: grid; place-items: center; font-weight: 800; font-size: 11px; flex: none; }
+      .s-t { font-weight: 700; font-size: 12px; }
+      .s-m { color: var(--muted); font-size: 10.5px; }
+      .s-g { color: var(--gold); font-size: 10.5px; }
+      .s-btn { display: block; text-align: center; background: var(--gold); color: #17130b; font-weight: 700; border-radius: 11px; padding: 9px; font-size: 12px; margin-top: 8px; }
+      .s-btn.ghost { background: var(--card); color: var(--text); border: 1px solid var(--line); }
+      .s-chip { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 4px 9px; font-size: 10.5px; margin: 0 4px 5px 0; }
+      .s-chip.on { border-color: var(--gold); color: var(--gold); background: var(--goldsoft); }
+      .s-nav { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-around; padding: 8px 4px 14px; border-top: 1px solid var(--line); background: #111214; font-size: 8.5px; color: var(--muted); }
+      .s-nav b { display: block; width: 16px; height: 16px; margin: 0 auto 3px; border: 1.6px solid currentColor; border-radius: 4px; }
+      .s-nav .on { color: var(--gold); }
+      .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; margin-bottom: 10px; }
+      .week div { padding: 5px 0; border-radius: 9px; font-size: 9.5px; color: var(--muted); }
+      .week div b { display: block; font-size: 13px; color: var(--text); }
+      .week .on { background: var(--gold); color: #17130b; }
+      .week .on b { color: #17130b; }
+      .slot { display: flex; gap: 8px; margin-bottom: 7px; }
+      .slot time { color: var(--muted); font-size: 10.5px; width: 34px; padding-top: 10px; flex: none; }
+      .slot .s-card { flex: 1; margin: 0; border-left: 3px solid var(--gold); }
+      .slot .s-card.grey { border-left-color: #4a4e55; }
+      .photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin: 6px 0; }
+      .photos i { aspect-ratio: 1; border-radius: 9px; background: linear-gradient(140deg, #3a3f47, #15181c); position: relative; }
+      .photos i:nth-child(2) { background: linear-gradient(140deg, #4d4436, #17150f); }
+      .photos i:nth-child(3) { background: linear-gradient(140deg, #2f3d4c, #0c1117); }
+      .photos i::after { content: '✓'; position: absolute; right: 4px; bottom: 3px; color: var(--gold); font-style: normal; font-size: 10px; font-weight: 800; }
+      .toast { background: rgba(95,191,122,.12); border: 1px solid rgba(95,191,122,.45); color: #bfe8cb; border-radius: 11px; padding: 8px 10px; font-size: 10.5px; margin-top: 8px; }
+
+      /* ---------- HERO ---------- */
+      .hero { padding: 26px 0 40px; display: grid; grid-template-columns: 1.15fr .85fr; gap: 40px; align-items: center; }
+      .hero-phone { position: relative; display: grid; justify-items: center; }
+      .glow { position: absolute; left: 50%; top: 50%; width: min(560px, 100vw); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, rgba(201,164,92,.34), rgba(201,164,92,.1) 55%, transparent 72%); pointer-events: none; }
+      .dots { display: flex; gap: 2px; justify-content: center; margin-top: 12px; position: relative; }
+      .dots button { min-width: 28px; height: 28px; padding: 0 2px; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+      .dots button::before { content: ''; width: 9px; height: 9px; border-radius: 9px; background: #3a3d42; transition: background .3s, width .3s; }
+      .dots button.on::before { background: var(--gold); width: 26px; }
+      .dots button:focus-visible { outline: 2px solid var(--gold); border-radius: 8px; }
+      .dots-cap { text-align: center; color: var(--muted); font-size: 13px; margin-top: 2px; min-height: 20px; position: relative; }
+
+      /* ---------- liczniki ---------- */
+      .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 10px 0 0; }
+      .stat { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px 16px; text-align: center; }
+      .stat strong { display: block; font-size: clamp(30px, 5vw, 44px); font-weight: 800; color: var(--gold); line-height: 1.1; font-variant-numeric: tabular-nums; }
+      .stat span { color: var(--muted); font-size: 14px; }
+
+      /* ---------- funkcje ---------- */
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; margin-top: 24px; }
+      .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px; transition: border-color .3s, transform .3s; }
+      .card:hover { border-color: rgba(201,164,92,.5); transform: translateY(-3px); }
       .card h3 { margin: 0 0 6px; font-size: 17px; }
       .card p { margin: 0; color: var(--muted); font-size: 15px; }
-      .card b { color: var(--gold); }
-      .final { text-align: center; padding: 30px 0 60px; }
-      footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; padding: 22px 0 40px; display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: space-between; }
-      .pricing { padding: 20px 0 10px; }
-      .pricing h2 { font-size: clamp(26px, 4vw, 36px); margin: 0 0 8px; }
-      .small-lead { font-size: 17px; margin-bottom: 22px; }
-      .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; align-items: stretch; }
+      .card b { color: var(--gold); font-weight: 600; }
+
+      /* ---------- demo rezerwacji ---------- */
+      .split { display: grid; grid-template-columns: .9fr 1.1fr; gap: 40px; align-items: center; }
+      .duo { display: flex; gap: 22px; justify-content: center; align-items: flex-start; }
+      .duo .phone { width: 250px; height: 520px; }
+      .duo .phone.small { margin-top: 40px; }
+      .duo-cap { text-align: center; color: var(--muted); font-size: 13px; margin-top: 10px; }
+      .demo .scr { opacity: 1; transform: none; display: none; }
+      .demo .scr.on { display: block; animation: slidein .45s ease both; }
+      @keyframes slidein { from { opacity: 0; transform: translateX(16px); } }
+      .opt { display: flex; justify-content: space-between; align-items: center; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px; margin-bottom: 7px; cursor: pointer; font-size: 12px; transition: border-color .2s, background .2s; }
+      .opt:hover, .opt:focus-visible { border-color: var(--gold); outline: none; }
+      .opt.on { border-color: var(--gold); background: var(--goldsoft); }
+      .opt small { display: block; color: var(--muted); font-size: 10px; }
+      .opt em { font-style: normal; color: var(--gold); font-weight: 700; white-space: nowrap; }
+      .go { width: 100%; border: 0; cursor: pointer; }
+      .go:disabled { opacity: .4; cursor: default; }
+      .steps { display: flex; gap: 4px; margin-bottom: 10px; }
+      .steps i { flex: 1; height: 3px; border-radius: 3px; background: #2c2f34; }
+      .steps i.on { background: var(--gold); }
+      .sent { text-align: center; padding-top: 50px; }
+      .sent .tick { width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 14px; display: grid; place-items: center; background: rgba(95,191,122,.15); color: var(--ok); font-size: 30px; font-weight: 800; border: 2px solid rgba(95,191,122,.6); }
+      .scr.on .tick { animation: pop .5s cubic-bezier(.3,1.6,.5,1) both .1s; }
+      @keyframes pop { from { transform: scale(.3); opacity: 0; } }
+      .push { position: absolute; left: 8px; right: 8px; top: 44px; z-index: 4; background: #26282c; border: 1px solid #3a3d42; border-radius: 16px; padding: 10px 11px; box-shadow: 0 14px 30px rgba(0,0,0,.6); transform: translateY(-140%); opacity: 0; transition: transform .55s cubic-bezier(.2,1.2,.4,1), opacity .3s; font-size: 11px; }
+      .push.show { transform: none; opacity: 1; }
+      .push-h { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 9.5px; margin-bottom: 3px; }
+      .push-h i { width: 15px; height: 15px; border-radius: 4px; background: var(--gold); display: inline-block; }
+      .push-h span { margin-left: auto; }
+      .push b { display: block; font-size: 12px; }
+      .skel { height: 10px; border-radius: 5px; background: #1f2226; margin: 7px 0; }
+
+      /* ---------- przed / po ---------- */
+      .ba { position: relative; border-radius: 22px; overflow: hidden; border: 1px solid var(--line); aspect-ratio: 4 / 3; background: #111; user-select: none; touch-action: pan-y; }
+      .ba img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+      .ba .after { clip-path: inset(0 0 0 var(--pos, 50%)); }
+      .ba-line { position: absolute; top: 0; bottom: 0; left: var(--pos, 50%); width: 2px; margin-left: -1px; background: var(--gold); pointer-events: none; }
+      .ba-line::after { content: '‹ ›'; position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; top: 68%; border-radius: 50%; background: var(--gold); color: #17130b; display: grid; place-items: center; font-weight: 800; font-size: 18px; letter-spacing: 2px; box-shadow: 0 6px 20px rgba(0,0,0,.5); }
+      .ba input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; }
+      .ba-tag { position: absolute; bottom: 12px; padding: 5px 10px; border-radius: 8px; background: rgba(0,0,0,.6); font-size: 12px; font-weight: 700; letter-spacing: 1px; pointer-events: none; }
+      .ba-tag.l { left: 12px; } .ba-tag.r { right: 12px; color: var(--gold); }
+      .ba .push { left: auto; right: 12px; top: 12px; width: min(300px, calc(100% - 24px)); }
+      .ba-wrap { position: relative; max-width: 720px; margin: 0 auto; }
+      .ba-cap { text-align: center; color: var(--muted); font-size: 13px; margin-top: 10px; }
+
+      /* ---------- karuzela ---------- */
+      .car-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
+      .arrows { display: flex; gap: 8px; }
+      .arrows button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); cursor: pointer; font-size: 18px; }
+      .arrows button:hover { border-color: var(--gold); color: var(--gold); }
+      .track { display: flex; gap: 22px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 26px 20px 10px; margin: 0 -20px; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+      .track::-webkit-scrollbar { display: none; }
+      .slide { scroll-snap-align: center; flex: none; text-align: center; }
+      .slide .phone { width: 240px; height: 500px; }
+      .slide .scr { opacity: 1; transform: none; text-align: left; }
+      .slide figcaption { margin-top: 14px; font-weight: 700; }
+      .slide figcaption span { display: block; font-weight: 400; color: var(--muted); font-size: 14px; max-width: 240px; margin: 2px auto 0; }
+      .cdots { display: flex; gap: 8px; justify-content: center; margin-top: 12px; }
+      .cdots i { width: 8px; height: 8px; border-radius: 50%; background: #3a3d42; transition: background .3s, width .3s; }
+      .cdots i.on { background: var(--gold); width: 22px; border-radius: 8px; }
+      .car-svg { display: block; margin: 4px auto 6px; }
+      .mg { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; font-size: 9.5px; }
+      .mg span { padding: 6px 0; border-radius: 7px; color: var(--muted); position: relative; }
+      .mg span.d::after { content: ''; position: absolute; left: 50%; bottom: 2px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--gold); }
+      .mg span.on { background: var(--gold); color: #17130b; font-weight: 700; }
+      .bars { display: flex; align-items: flex-end; gap: 4px; height: 70px; margin-top: 6px; }
+      .bars i { flex: 1; background: rgba(201,164,92,.45); border-radius: 3px 3px 0 0; }
+      .bars i:last-child { background: var(--gold); }
+      .tg { width: 26px; height: 15px; border-radius: 9px; background: var(--gold); position: relative; flex: none; }
+      .tg::after { content: ''; position: absolute; right: 2px; top: 2px; width: 11px; height: 11px; border-radius: 50%; background: #17130b; }
+      .tg.off { background: #3a3d42; } .tg.off::after { right: auto; left: 2px; background: #888; }
+      .sig { height: 34px; border-bottom: 1px dashed var(--muted); position: relative; margin-top: 4px; }
+      .sig svg { position: absolute; left: 10px; bottom: 2px; }
+
+      /* ---------- kalkulator ---------- */
+      .calc { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 24px; margin-top: 24px; }
+      .field { margin-bottom: 22px; }
+      .field .lbl { font-size: 15px; margin-bottom: 10px; }
+      .field label { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; margin-bottom: 10px; }
+      .field label output { color: var(--gold); font-weight: 800; font-size: 18px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 6px; background: linear-gradient(90deg, var(--gold) var(--fill, 50%), #2c2f34 var(--fill, 50%)); outline: none; margin: 10px 0; }
+      input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: var(--gold); border: 4px solid #17130b; box-shadow: 0 0 0 1px var(--gold); cursor: pointer; }
+      input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: var(--gold); border: 4px solid #17130b; cursor: pointer; }
+      input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(201,164,92,.4); }
+      .seg { display: flex; gap: 6px; flex-wrap: wrap; }
+      .seg button { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 8px 12px; cursor: pointer; font-size: 13px; }
+      .seg button[aria-pressed=true] { border-color: var(--gold); color: var(--gold); background: var(--goldsoft); }
+      .cmp-row { margin-bottom: 16px; }
+      .cmp-row .lbl { display: flex; justify-content: space-between; font-size: 15px; margin-bottom: 6px; }
+      .cmp-row .lbl strong { font-variant-numeric: tabular-nums; }
+      .cmp-bar { height: 14px; border-radius: 7px; background: #24272b; overflow: hidden; }
+      .cmp-bar i { display: block; height: 100%; border-radius: 7px; background: #8a8f97; transition: width .5s cubic-bezier(.2,.8,.2,1); }
+      .cmp-row.dd .cmp-bar i { background: var(--gold); }
+      .save { border-top: 1px solid var(--line); padding-top: 16px; margin-top: 6px; }
+      .save big { display: block; font-size: clamp(30px, 5vw, 42px); font-weight: 800; color: var(--gold); line-height: 1.1; font-variant-numeric: tabular-nums; }
+      .save small { color: var(--muted); }
+      .fine { color: var(--muted); font-size: 12px; margin-top: 14px; line-height: 1.5; }
+      .fine a { color: var(--muted); }
+
+      /* ---------- cennik ---------- */
+      .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; align-items: stretch; margin-top: 24px; }
       .plan { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px 20px; position: relative; }
       .plan.featured { border: 2px solid var(--gold); background: radial-gradient(120% 140% at 100% 0%, rgba(201,164,92,0.18), transparent 60%), var(--card); }
       .plan-badge { position: absolute; top: -12px; left: 18px; background: var(--gold); color: #17130b; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px; letter-spacing: 0.3px; }
@@ -85,70 +248,413 @@
       .plan-note { color: var(--muted); font-size: 14px; margin: 4px 0 10px; }
       .plan ul { margin: 0; padding-left: 18px; color: #d4d6d9; font-size: 14px; }
       .vat { color: var(--muted); font-size: 13px; margin: 14px 0 0; }
+
+      /* ---------- FAQ ---------- */
+      .faq { max-width: 780px; margin-top: 20px; }
+      .faq details { border-bottom: 1px solid var(--line); }
+      .faq summary { list-style: none; cursor: pointer; padding: 18px 40px 18px 0; font-weight: 700; font-size: 17px; position: relative; }
+      .faq summary::-webkit-details-marker { display: none; }
+      .faq summary::after { content: '+'; position: absolute; right: 4px; top: 50%; margin-top: -16px; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; color: var(--gold); font-weight: 400; font-size: 20px; transition: transform .3s; }
+      .faq details[open] summary::after { transform: rotate(45deg); border-color: var(--gold); }
+      .faq summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 6px; }
+      .faq .ans { color: var(--muted); padding: 0 0 18px; font-size: 16px; }
+      .faq details[open] .ans { animation: drop .35s ease both; }
+      @keyframes drop { from { opacity: 0; transform: translateY(-6px); } }
+
+      .final { text-align: center; padding: 70px 0; }
+      .final h2 { margin-bottom: 18px; }
+      footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; padding: 22px 0 40px; display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: space-between; }
       .seo-links { flex-basis: 100%; line-height: 1.9; }
       .seo-links a { color: var(--muted); }
+
+      /* ---------- wjazd sekcji przy przewijaniu (tylko z JS) ---------- */
+      .js .rv { opacity: 0; transform: translateY(26px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.8,.2,1); transition-delay: var(--d, 0s); }
+      .js .rv.in { opacity: 1; transform: none; }
+
+      @media (max-width: 860px) {
+        .hero, .split, .calc { grid-template-columns: 1fr; }
+        .hero { gap: 18px; text-align: left; }
+        .stats { grid-template-columns: repeat(2, 1fr); }
+        .split .txt { order: -1; }
+        .duo { gap: 10px; }
+        .duo .phone { width: 196px; height: 420px; border-radius: 36px; padding: 9px; }
+        .duo .phone.small { margin-top: 30px; }
+        .duo .screen { border-radius: 28px; font-size: 11px; }
+        .duo .scr { padding: 42px 10px 0; }
+        .duo .phone::before { top: 16px; width: 64px; height: 19px; margin-left: -32px; }
+        section { padding: 44px 0; }
+        .car-head .arrows { display: none; }
+        .ba .push { font-size: 10.5px; padding: 7px 9px; top: 8px; right: 8px; width: min(250px, calc(100% - 16px)); }
+        .ba .push b { font-size: 11.5px; }
+      }
+      @media (max-width: 440px) {
+        .duo .phone { width: 168px; height: 370px; }
+        .duo .scr { padding: 38px 8px 0; }
+        .duo .s-h { font-size: 17px; }
+        .duo .opt { padding: 8px; font-size: 11px; }
+        .duo .push { font-size: 10px; padding: 8px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+        .js .rv { opacity: 1; transform: none; }
+      }
     </style>
   </head>
   <body>
     <div class="wrap">
-      <header>
-        <div class="brand">DETAIL<span>DESK</span></div>
+      <header class="top">
+        <a class="brand" href="/">DETAIL<span>DESK</span></a>
         <a class="login" href="https://app.detaildesk.pl/">Zaloguj się</a>
       </header>
 
-      <section class="hero">
-        <h1>Aplikacja dla <em>studiów detailingu</em>.<br />Klienci rezerwują sami.</h1>
-        <p class="lead">Własny link do rezerwacji z Twoim cennikiem, wyceny i SMS-y jednym stuknięciem, protokół przyjęcia z pomiarem lakieru i podpisem, a klient na bieżąco widzi zdjęcia z kolejnych etapów pracy.</p>
-        <a class="cta" href="https://app.detaildesk.pl/rejestracja/">Załóż konto studia – 30 dni za darmo →</a>
-        <div class="note">Bez karty płatniczej. Działa na iPhonie i Androidzie jako aplikacja z ekranu początkowego.</div>
+      <!-- 1. HERO -->
+      <section class="hero" aria-labelledby="h1">
+        <div>
+          <p class="kicker">Aplikacja dla studiów detailingu</p>
+          <h1 id="h1">Klienci rezerwują sami.<br /><em>Ty robisz auta.</em></h1>
+          <p class="lead">Własny link do rezerwacji z Twoim cennikiem, protokół przyjęcia z pomiarem lakieru i podpisem, zdjęcia z etapów pracy dla klienta i „Auto gotowe” jednym kliknięciem.</p>
+          <a class="cta" href="https://app.detaildesk.pl/rejestracja/">Wypróbuj 30 dni za darmo →</a>
+          <div class="note">Bez karty płatniczej. Działa na iPhonie i Androidzie.</div>
+        </div>
+        <div class="hero-phone">
+          <div class="glow" aria-hidden="true"></div>
+          <div class="phone" role="img" aria-label="Podgląd aplikacji DetailDesk: kalendarz, nowa rezerwacja i auto gotowe">
+            <div class="screen" aria-hidden="true">
+              <div class="scr on" data-cap="Kalendarz na cały tydzień">
+                <div class="s-h">Kalendarz</div>
+                <p class="s-sub">grudzień 2026</p>
+                <div class="week">
+                  <div>Pn<b>7</b></div><div>Wt<b>8</b></div><div class="on">Śr<b>9</b></div><div>Cz<b>10</b></div><div>Pt<b>11</b></div><div>So<b>12</b></div><div>Nd<b>13</b></div>
+                </div>
+                <div class="slot"><time>08:00</time><div class="s-card"><div class="s-t">BMW X5 · Korekta One Step</div><div class="s-m">Marek · 2 dni</div></div></div>
+                <div class="slot"><time>12:00</time><div class="s-card"><div class="s-t">Audi A4 · Mycie z woskiem</div><div class="s-m">Anna · 250 zł</div></div></div>
+                <div class="slot"><time>15:00</time><div class="s-card grey"><div class="s-t">VW Golf · Detailing wnętrza</div><div class="s-m">Kamil · odbiór 18:00</div></div></div>
+                <div class="slot"><time>17:30</time><div class="s-card grey"><div class="s-t">Skoda Octavia · Mycie</div><div class="s-m">Ola · 150 zł</div></div></div>
+                <div class="s-nav"><span><b></b>Dziś</span><span class="on"><b></b>Kalendarz</span><span><b></b>Auta</span><span><b></b>Wyceny</span></div>
+              </div>
+              <div class="scr" data-cap="Nowa rezerwacja z formularza">
+                <div class="s-h">Dziś</div>
+                <p class="s-sub">Środa, 9 grudnia</p>
+                <div class="s-label">Nowe zapytania · 1</div>
+                <div class="s-card gold">
+                  <div class="s-row"><div class="s-ico">🔔</div><div><div class="s-t">Anna · Audi A4</div><div class="s-m">Mycie z woskiem · sedan</div></div></div>
+                  <div class="s-label">Propozycje terminów</div>
+                  <span class="s-chip on">pt 11.12 · 10:00</span><span class="s-chip">sob 12.12 · 9:00</span>
+                  <div class="s-row" style="justify-content:space-between;margin-top:4px"><span class="s-m">Cena orientacyjna</span><span class="s-t" style="color:var(--gold)">250 zł</span></div>
+                  <span class="s-btn">Potwierdź termin</span>
+                  <span class="s-btn ghost">Wyślij SMS</span>
+                </div>
+                <div class="s-nav"><span class="on"><b></b>Dziś</span><span><b></b>Kalendarz</span><span><b></b>Auta</span><span><b></b>Wyceny</span></div>
+              </div>
+              <div class="scr" data-cap="„Auto gotowe” – klient dostaje e-mail">
+                <div class="s-h">BMW X5</div>
+                <p class="s-sub">WX 12345 · Korekta One Step</p>
+                <div class="s-label">Etapy pracy</div>
+                <div class="photos"><i></i><i></i><i></i></div>
+                <div class="s-m">Mycie · Korekta · Powłoka – klient widzi zdjęcia na swojej stronie</div>
+                <div class="s-card" style="margin-top:10px"><div class="s-row" style="justify-content:space-between"><span class="s-m">Kwota końcowa</span><span class="s-t" style="color:var(--gold);font-size:15px">980 zł</span></div></div>
+                <span class="s-btn">Auto gotowe ✓</span>
+                <div class="toast">✓ Klient dostał e-mail „Zapraszamy po odbiór”</div>
+                <div class="s-nav"><span class="on"><b></b>Dziś</span><span><b></b>Kalendarz</span><span><b></b>Auta</span><span><b></b>Wyceny</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="dots" role="group" aria-label="Ekrany aplikacji">
+            <button type="button" class="on" aria-label="Kalendarz"></button><button type="button" aria-label="Rezerwacja"></button><button type="button" aria-label="Auto gotowe"></button>
+          </div>
+          <div class="dots-cap" aria-live="off">Kalendarz na cały tydzień</div>
+        </div>
       </section>
 
-      <section class="grid">
-        <div class="card"><h3>Rezerwacje online</h3><p>Link <b>detaildesk.pl/twoje-studio</b> – klient wybiera usługi, widzi cenę orientacyjną i proponuje terminy. Ty dostajesz powiadomienie.</p></div>
-        <div class="card"><h3>Potwierdzenia i przypomnienia</h3><p>Potwierdzenie terminu z plikiem kalendarza, przypomnienie dzień przed wizytą i „Zapraszamy po odbiór” – e-mailem z nazwą Twojego studia.</p></div>
-        <div class="card"><h3>Protokół przyjęcia</h3><p>Pomiar grubości lakieru na schemacie auta, zdjęcia uszkodzeń, podpis klienta palcem i PDF wysyłany mailem.</p></div>
-        <div class="card"><h3>Postęp prac dla klienta</h3><p>Zdjęcia z etapów (mycie, korekta, powłoka) trafiają na stronę zlecenia klienta – bez instalowania czegokolwiek.</p></div>
-        <div class="card"><h3>Wyceny w 10 sekund</h3><p>Cennik z mnożnikami za wielkość auta i stan lakieru, gotowy SMS i oferta PDF z Twoim logo.</p></div>
-        <div class="card"><h3>Karta auta i przypomnienia</h3><p>Historia usług i użytej chemii, zdjęcia przed/po oraz przypomnienia o serwisie powłoki po 6 miesiącach.</p></div>
+      <!-- 6. LICZNIKI -->
+      <div class="stats">
+        <div class="stat rv"><strong><span data-count="5">5</span> min</strong><span>i studio gotowe do pracy</span></div>
+        <div class="stat rv" style="--d:.08s"><strong><span data-count="0">0</span> zł</strong><span>prowizji od rezerwacji</span></div>
+        <div class="stat rv" style="--d:.16s"><strong><span data-count="30">30</span> dni</strong><span>za darmo, bez karty</span></div>
+        <div class="stat rv" style="--d:.24s"><strong><span data-count="49">49</span> zł</strong><span>miesięcznie, bez umowy</span></div>
+      </div>
+
+      <section aria-labelledby="fun-h">
+        <p class="kicker rv">Wszystko w telefonie</p>
+        <h2 id="fun-h" class="rv">Od zapytania do odbioru auta</h2>
+        <div class="grid">
+          <div class="card rv"><h3>Rezerwacje online</h3><p>Link <b>detaildesk.pl/twoje-studio</b> – klient wybiera usługi, widzi cenę orientacyjną i proponuje terminy.</p></div>
+          <div class="card rv" style="--d:.06s"><h3>Potwierdzenia i przypomnienia</h3><p>Termin z plikiem do kalendarza, przypomnienie dzień przed wizytą i „Zapraszamy po odbiór” – z nazwą Twojego studia.</p></div>
+          <div class="card rv" style="--d:.12s"><h3>Protokół przyjęcia</h3><p>Pomiar lakieru na 9 elementach, zdjęcia uszkodzeń, podpis klienta palcem i PDF mailem.</p></div>
+          <div class="card rv"><h3>Postęp prac dla klienta</h3><p>Zdjęcia z etapów trafiają na stronę zlecenia klienta – bez logowania i instalowania.</p></div>
+          <div class="card rv" style="--d:.06s"><h3>Wyceny w 10 sekund</h3><p>Mnożniki za wielkość auta i stan lakieru, gotowy SMS i oferta PDF z Twoim logo.</p></div>
+          <div class="card rv" style="--d:.12s"><h3>Karta auta i finanse</h3><p>Historia usług i chemii, przypomnienia o wosku i powłoce, przychody dnia, tygodnia i miesiąca.</p></div>
+        </div>
       </section>
 
-      <section class="pricing" id="cennik" aria-labelledby="cennik-h">
-        <h2 id="cennik-h">Cennik</h2>
-        <p class="lead small-lead">Zacznij od 30 dni za darmo, bez karty. Potem jeden prosty abonament – bez prowizji od rezerwacji.</p>
+      <!-- 3. INTERAKTYWNE DEMO REZERWACJI -->
+      <section id="rezerwacje" aria-labelledby="rez-h">
+        <div class="split">
+          <div class="txt rv">
+            <p class="kicker">Rezerwacje online</p>
+            <h2 id="rez-h">Sprawdź, jak to widzi <em>Twój klient</em></h2>
+            <p class="lead">Kliknij w telefonie po lewej: wybierz usługę, zaproponuj termin i wyślij. Telefon detailera od razu dostaje powiadomienie – tak jak Ty dostaniesz je na swój.</p>
+            <p class="note">Klient nie zakłada konta ani niczego nie instaluje. Termin zawsze potwierdzasz Ty.</p>
+          </div>
+          <div class="rv" style="--d:.1s">
+            <div class="duo demo">
+              <div>
+                <div class="phone">
+                  <div class="screen">
+                    <div class="scr on" data-step="1">
+                      <div class="steps" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+                      <div class="s-h">Wybierz usługę</div>
+                      <p class="s-sub">Twoje studio · sedan</p>
+                      <div role="group" aria-label="Usługa">
+                        <button type="button" class="opt" data-svc="Mycie zewnętrzne" data-price="150 zł"><span>Mycie zewnętrzne<small>ręcznie, 2 wiadra</small></span><em>150 zł</em></button>
+                        <button type="button" class="opt" data-svc="Mycie z woskiem" data-price="250 zł"><span>Mycie z woskiem<small>połysk na 2 mies.</small></span><em>250 zł</em></button>
+                        <button type="button" class="opt" data-svc="Mycie z sealantem" data-price="350 zł"><span>Mycie z sealantem<small>ochrona na 5 mies.</small></span><em>350 zł</em></button>
+                      </div>
+                    </div>
+                    <div class="scr" data-step="2">
+                      <div class="steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></div>
+                      <div class="s-h">Kiedy pasuje?</div>
+                      <p class="s-sub" data-chosen>Mycie z woskiem · 250 zł</p>
+                      <div role="group" aria-label="Termin" data-dates></div>
+                      <button type="button" class="s-btn go" data-send disabled>Wyślij rezerwację</button>
+                    </div>
+                    <div class="scr" data-step="3">
+                      <div class="sent" role="status">
+                        <div class="tick" aria-hidden="true">✓</div>
+                        <div class="s-h">Rezerwacja wysłana ✓</div>
+                        <p class="s-sub" style="margin-top:6px">Studio potwierdzi termin.<br />Potwierdzenie dostaniesz e-mailem.</p>
+                        <button type="button" class="s-btn ghost go" data-again>Spróbuj jeszcze raz</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="duo-cap">Telefon klienta</div>
+              </div>
+              <div>
+                <div class="phone small" aria-hidden="true">
+                  <div class="screen">
+                    <div class="push" data-push>
+                      <div class="push-h"><i></i>DetailDesk<span>teraz</span></div>
+                      <b>🔔 Nowa rezerwacja</b>
+                      <span data-push-txt>Mycie z woskiem · pt 10:00</span>
+                    </div>
+                    <div class="scr on">
+                      <div class="s-h">Dziś</div>
+                      <p class="s-sub">Twoje studio</p>
+                      <div class="s-card"><div class="skel" style="width:70%"></div><div class="skel" style="width:45%"></div></div>
+                      <div class="s-card"><div class="skel" style="width:60%"></div><div class="skel" style="width:35%"></div></div>
+                      <div class="s-card"><div class="skel" style="width:75%"></div><div class="skel" style="width:40%"></div></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="duo-cap">Telefon detailera</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. AUTO GOTOWE: przed / po -->
+      <section aria-labelledby="ba-h">
+        <div class="rv">
+          <p class="kicker">Auto gotowe</p>
+          <h2 id="ba-h">Klient widzi efekt, zanim przyjedzie</h2>
+          <p class="lead">Dodajesz zdjęcia z kolejnych etapów, a po kliknięciu „Auto gotowe” klient dostaje e-mail z kwotą i zaproszeniem po odbiór. Przesuń suwak w lewo.</p>
+        </div>
+        <div class="ba-wrap rv" style="--d:.1s">
+          <div class="ba" style="--pos:50%">
+            <img src="/img/auto-przed.webp" srcset="/img/auto-przed-600.webp 600w, /img/auto-przed.webp 900w" sizes="(max-width: 760px) calc(100vw - 40px), 720px" width="900" height="675" loading="lazy" decoding="async" alt="Granatowy lakier przed korektą – hologramy, rysy i matowa powierzchnia" />
+            <img class="after" src="/img/auto-po.webp" srcset="/img/auto-po-600.webp 600w, /img/auto-po.webp 900w" sizes="(max-width: 760px) calc(100vw - 40px), 720px" width="900" height="675" loading="lazy" decoding="async" alt="Ten sam lakier po korekcie – głęboki połysk i odbicie chmur" />
+            <div class="ba-line" aria-hidden="true"></div>
+            <span class="ba-tag l" aria-hidden="true">PRZED</span><span class="ba-tag r" aria-hidden="true">PO</span>
+            <input type="range" min="0" max="100" value="50" aria-label="Porównanie lakieru przed i po korekcie" />
+            <div class="push" data-ready aria-live="polite">
+              <div class="push-h"><i></i>E-mail od Twojego studia<span>teraz</span></div>
+              <b>Auto gotowe! 🚗✨</b>
+              Zapraszamy po odbiór. Do zapłaty: 980 zł
+            </div>
+          </div>
+          <p class="ba-cap">Prawdziwa realizacja: korekta granatowego lakieru – ARC Detailing</p>
+        </div>
+      </section>
+
+      <!-- 5. KARUZELA SCREENÓW -->
+      <section aria-labelledby="car-h">
+        <div class="car-head rv">
+          <div>
+            <p class="kicker">Zajrzyj do aplikacji</p>
+            <h2 id="car-h">Wszystko, czego potrzebuje studio</h2>
+          </div>
+          <div class="arrows"><button type="button" data-prev aria-label="Poprzedni ekran">‹</button><button type="button" data-next aria-label="Następny ekran">›</button></div>
+        </div>
+        <div class="track rv" tabindex="0" aria-label="Galeria ekranów aplikacji – przesuń palcem">
+          <figure class="slide">
+            <div class="phone" aria-hidden="true"><div class="screen"><div class="scr">
+              <div class="s-h">Kalendarz</div><p class="s-sub">grudzień 2026</p>
+              <div class="mg">
+                <span>Pn</span><span>Wt</span><span>Śr</span><span>Cz</span><span>Pt</span><span>So</span><span>Nd</span>
+                <span></span><span class="d">1</span><span>2</span><span class="d">3</span><span class="d">4</span><span>5</span><span>6</span>
+                <span class="d">7</span><span class="d">8</span><span class="on">9</span><span class="d">10</span><span class="d">11</span><span class="d">12</span><span>13</span>
+                <span>14</span><span class="d">15</span><span class="d">16</span><span>17</span><span class="d">18</span><span class="d">19</span><span>20</span>
+                <span class="d">21</span><span class="d">22</span><span>23</span><span>24</span><span>25</span><span>26</span><span>27</span>
+              </div>
+              <div class="s-label">Środa, 9 grudnia</div>
+              <div class="slot"><time>08:00</time><div class="s-card"><div class="s-t">BMW X5 · Korekta</div><div class="s-m">w trakcie</div></div></div>
+              <div class="slot"><time>12:00</time><div class="s-card"><div class="s-t">Audi A4 · Wosk</div><div class="s-m">potwierdzone</div></div></div>
+            </div></div></div>
+            <figcaption>Kalendarz<span>Wizyty z rezerwacji i dodane ręcznie, z podziałem na dni.</span></figcaption>
+          </figure>
+          <figure class="slide">
+            <div class="phone" aria-hidden="true"><div class="screen"><div class="scr">
+              <div class="s-h">Protokół</div><p class="s-sub">BMW X5 · przebieg 84 200 km</p>
+              <svg class="car-svg" width="150" height="190" viewBox="0 0 150 190" aria-hidden="true">
+                <rect x="35" y="10" width="80" height="170" rx="30" fill="#1d2024" stroke="#3a3d42"/>
+                <rect x="45" y="48" width="60" height="26" rx="8" fill="#2a2f36"/><rect x="45" y="120" width="60" height="22" rx="8" fill="#2a2f36"/>
+                <g font-size="9" font-family="system-ui" text-anchor="middle" font-weight="700">
+                  <g fill="#c9a45c"><text x="75" y="34">112</text><text x="75" y="100">108</text><text x="75" y="165">118</text><text x="22" y="60">105</text><text x="128" y="60">110</text><text x="22" y="140">114</text><text x="22" y="100">109</text><text x="128" y="100">121</text></g>
+                  <text x="128" y="140" fill="#e8974a">312</text>
+                </g>
+              </svg>
+              <div class="s-card" style="border-color:rgba(232,151,74,.5)"><div class="s-t" style="color:var(--warn)">312 µm · tylny prawy błotnik</div><div class="s-m">prawdopodobnie lakierowany</div></div>
+              <div class="s-m">Podpis klienta</div>
+              <div class="sig"><svg width="120" height="30" viewBox="0 0 120 30"><path d="M4 22c10-18 16-18 14 0s12-16 20-6 8 8 16-4 10 10 22 0 14-4 40-6" fill="none" stroke="#f2f2f0" stroke-width="2" stroke-linecap="round"/></svg></div>
+            </div></div></div>
+            <figcaption>Protokół przyjęcia<span>Pomiar lakieru, zdjęcia uszkodzeń, podpis palcem i PDF mailem.</span></figcaption>
+          </figure>
+          <figure class="slide">
+            <div class="phone" aria-hidden="true"><div class="screen"><div class="scr">
+              <div class="s-h">BMW X5</div><p class="s-sub">WX 12345 · Marek</p>
+              <div class="s-card gold"><div class="s-row"><div class="s-ico">⏰</div><div><div class="s-t">Serwis powłoki za 2 tyg.</div><div class="s-g">Wyślij SMS z zaproszeniem</div></div></div></div>
+              <div class="s-label">Historia</div>
+              <div class="s-card"><div class="s-t">Powłoka ceramiczna</div><div class="s-m">06.2026 · 2400 zł</div></div>
+              <div class="s-card"><div class="s-t">Korekta One Step</div><div class="s-m">06.2026 · 900 zł</div></div>
+              <div class="s-card"><div class="s-t">Mycie z woskiem</div><div class="s-m">03.2026 · 250 zł</div></div>
+              <div class="s-label">Użyta chemia</div>
+              <span class="s-chip">Pasta one-step</span><span class="s-chip">Powłoka 3 lata</span>
+            </div></div></div>
+            <figcaption>Karta auta<span>Historia usług, chemia, zdjęcia i przypomnienia o serwisie.</span></figcaption>
+          </figure>
+          <figure class="slide">
+            <div class="phone" aria-hidden="true"><div class="screen"><div class="scr">
+              <div class="s-h">Finanse</div><p class="s-sub">Przychody z zakończonych wizyt</p>
+              <div class="s-card"><div class="s-label" style="margin:0 0 2px">Ten miesiąc</div><div class="s-t" style="font-size:20px;color:var(--gold)">8 740 zł</div><div class="s-m" style="color:var(--ok)">▲ 18% vs poprz. miesiąc</div></div>
+              <div class="s-card"><div class="s-label" style="margin:0 0 2px">Ostatnie 12 miesięcy</div>
+                <div class="bars"><i style="height:30%"></i><i style="height:42%"></i><i style="height:38%"></i><i style="height:55%"></i><i style="height:70%"></i><i style="height:82%"></i><i style="height:90%"></i><i style="height:76%"></i><i style="height:60%"></i><i style="height:52%"></i><i style="height:64%"></i><i style="height:72%"></i></div>
+              </div>
+              <div class="s-label">Nieopłacone · 1</div>
+              <div class="s-card"><div class="s-row" style="justify-content:space-between"><span class="s-t">VW Golf</span><span class="s-g">330 zł</span></div></div>
+            </div></div></div>
+            <figcaption>Finanse<span>Przychód dnia, tygodnia i miesiąca, top usługi i eksport CSV.</span></figcaption>
+          </figure>
+          <figure class="slide">
+            <div class="phone" aria-hidden="true"><div class="screen"><div class="scr">
+              <div class="s-h">Ustawienia</div><p class="s-sub">Cennik i formularz rezerwacji</p>
+              <div class="s-card"><div class="s-row"><div class="s-ico">DD</div><div><div class="s-t">Twoje studio</div><div class="s-g">detaildesk.pl/twoje-studio</div></div></div></div>
+              <div class="s-label">Usługi w formularzu</div>
+              <div class="s-card"><div class="s-row" style="justify-content:space-between"><span><span class="s-t">Mycie z woskiem</span><br /><span class="s-m">250 zł · przypomnienie 2 mies.</span></span><span class="tg"></span></div></div>
+              <div class="s-card"><div class="s-row" style="justify-content:space-between"><span><span class="s-t">Korekta One Step</span><br /><span class="s-m">od 900 zł</span></span><span class="tg"></span></div></div>
+              <div class="s-card"><div class="s-row" style="justify-content:space-between"><span><span class="s-t">Pranie tapicerki</span><br /><span class="s-m">ukryte w sezonie</span></span><span class="tg off"></span></div></div>
+            </div></div></div>
+            <figcaption>Ustawienia<span>Twój cennik, logo i link – usługi dodajesz, ukrywasz i ustawiasz w kolejności.</span></figcaption>
+          </figure>
+        </div>
+        <div class="cdots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+      </section>
+
+      <!-- 7. KALKULATOR -->
+      <section aria-labelledby="calc-h">
+        <div class="rv">
+          <p class="kicker">Kalkulator</p>
+          <h2 id="calc-h">Ile tracisz na <em>Booksy</em>?</h2>
+          <p class="lead">Booksy pobiera abonament i prowizję od pierwszej wizyty każdego nowego klienta z Boost. W DetailDesk płacisz stałe 49 zł – bez prowizji.</p>
+        </div>
+        <div class="calc rv" style="--d:.1s">
+          <div>
+            <div class="field">
+              <label for="c-n">Nowi klienci z Booksy Boost / mies. <output id="o-n">6</output></label>
+              <input id="c-n" type="range" min="0" max="40" step="1" value="6" />
+            </div>
+            <div class="field">
+              <label for="c-p">Średnia cena usługi <output id="o-p">400 zł</output></label>
+              <input id="c-p" type="range" min="50" max="3000" step="50" value="400" />
+            </div>
+            <div class="field">
+              <div class="lbl" id="c-b">Prowizja Boost</div>
+              <div class="seg" role="group" aria-labelledby="c-b">
+                <button type="button" data-rate="0.45" aria-pressed="true">45% – umowa bezterminowa</button>
+                <button type="button" data-rate="0.35" aria-pressed="false">35% – umowa na 12 mies.</button>
+              </div>
+            </div>
+          </div>
+          <div aria-live="polite">
+            <div class="cmp-row">
+              <div class="lbl"><span>Booksy</span><strong id="r-b">1225 zł</strong></div>
+              <div class="cmp-bar"><i id="b-b" style="width:100%"></i></div>
+              <div class="fine" style="margin-top:6px" id="r-b-d">145 zł abonament + 1080 zł prowizji</div>
+            </div>
+            <div class="cmp-row dd">
+              <div class="lbl"><span>DetailDesk</span><strong>49 zł</strong></div>
+              <div class="cmp-bar"><i id="b-d" style="width:4%"></i></div>
+            </div>
+            <div class="save">
+              <small>Zostaje w Twojej kieszeni</small>
+              <big><span id="r-m">1176 zł</span> / mies.</big>
+              <small>czyli <b id="r-y" style="color:var(--text)">14 112 zł</b> rocznie</small>
+            </div>
+          </div>
+        </div>
+        <p class="fine">Kwoty Booksy netto (bez VAT), wg cennika Booksy Biz: abonament 145 zł netto/mies. za pierwsze konto oraz jednorazowa prowizja Boost – 45% netto wartości pierwszej wizyty nowego klienta z Boost (35% przy umowie na 12 miesięcy). Bez opłat za kolejnych pracowników i płatności online. Źródło: <a href="https://biz.booksy.com/pl-pl/cennik" rel="noopener nofollow">biz.booksy.com/pl-pl/cennik</a>, stan na 3.12.2026 – sprawdź aktualny cennik. DetailDesk 49 zł to cena końcowa (zwolnienie z VAT). Kalkulator jest poglądowy.</p>
+      </section>
+
+      <!-- CENNIK -->
+      <section id="cennik" aria-labelledby="cennik-h">
+        <div class="rv">
+          <p class="kicker">Cennik</p>
+          <h2 id="cennik-h">Prosty abonament, bez prowizji</h2>
+          <p class="lead">Zacznij od 30 dni za darmo, bez karty. Potem jeden abonament – rezygnujesz, kiedy chcesz.</p>
+        </div>
         <div class="plans">
-          <div class="plan">
+          <div class="plan rv">
             <div class="plan-name">Okres próbny</div>
             <div class="plan-price">0 zł</div>
             <div class="plan-note">30 dni za darmo, bez karty</div>
-            <ul>
-              <li>wszystkie funkcje</li>
-              <li>bez zobowiązań</li>
-            </ul>
+            <ul><li>wszystkie funkcje</li><li>bez zobowiązań</li></ul>
           </div>
-          <div class="plan featured">
+          <div class="plan featured rv" style="--d:.08s">
             <div class="plan-badge">Oferta założycielska</div>
             <div class="plan-name">Dla pierwszych 10 studiów</div>
             <div class="plan-price">29 zł <span>/ mies.</span></div>
             <div class="plan-note">na zawsze – przez cały czas nieprzerwanego abonamentu</div>
-            <ul>
-              <li>wszystkie funkcje</li>
-              <li>cena zablokowana na stałe</li>
-            </ul>
+            <ul><li>wszystkie funkcje</li><li>cena zablokowana na stałe</li></ul>
           </div>
-          <div class="plan">
+          <div class="plan rv" style="--d:.16s">
             <div class="plan-name">Abonament</div>
             <div class="plan-price">49 zł <span>/ mies.</span></div>
             <div class="plan-note">płatne miesięcznie, z góry</div>
-            <ul>
-              <li>wszystkie funkcje</li>
-              <li>możesz zrezygnować w każdej chwili</li>
-            </ul>
+            <ul><li>wszystkie funkcje</li><li>możesz zrezygnować w każdej chwili</li></ul>
           </div>
         </div>
         <p class="vat">Cena końcowa, zwolnienie z VAT (art. 113 ust. 1)</p>
-        <div class="final">
-          <a class="cta" href="https://app.detaildesk.pl/rejestracja/">Załóż konto za darmo →</a>
+      </section>
+
+      <!-- 8. FAQ -->
+      <section aria-labelledby="faq-h">
+        <p class="kicker rv">FAQ</p>
+        <h2 id="faq-h" class="rv">Najczęstsze pytania</h2>
+        <div class="faq rv">
+          <details><summary>Czy muszę coś instalować?</summary><div class="ans">Nie. DetailDesk działa w przeglądarce, a na iPhonie i Androidzie dodajesz go do ekranu początkowego jak zwykłą aplikację – razem z powiadomieniami o nowych rezerwacjach. Klienci też nic nie instalują, dostają linki w e-mailach.</div></details>
+          <details><summary>Ile trwa uruchomienie studia?</summary><div class="ans">Kilka minut: rejestrujesz się e-mailem, dodajesz nazwę i logo, wybierasz usługi z listy i wpisujesz swoje ceny. Na końcu dostajesz link do rezerwacji, który wstawiasz na Instagram, Facebooka i do wizytówki Google.</div></details>
+          <details><summary>Czy klient może zarezerwować termin bez mojej zgody?</summary><div class="ans">Nie. Klient proponuje terminy, a Ty potwierdzasz jeden z nich albo wpisujesz własny. Dopiero wtedy klient dostaje e-mail z potwierdzeniem i plikiem do kalendarza.</div></details>
+          <details><summary>Co się stanie po 30 dniach?</summary><div class="ans">Jeśli nie opłacisz abonamentu, konto przechodzi w tryb tylko do odczytu, a formularz pokazuje klientom, że rezerwacje są chwilowo niedostępne. Dane nie przepadają i w każdej chwili możesz je wyeksportować. Przypomnimy Ci o końcu okresu próbnego 7 dni i 1 dzień wcześniej.</div></details>
+          <details><summary>Czy pobieracie prowizję od rezerwacji?</summary><div class="ans">Nie. Płacisz stały abonament – 49 zł miesięcznie, a dla pierwszych 10 studiów 29 zł na stałe. Bez prowizji od wizyt i bez umowy na rok.</div></details>
+          <details><summary>Gdzie są moje dane i dane klientów?</summary><div class="ans">Na serwerach w UE. Dane każdego studia są oddzielone od pozostałych na poziomie bazy danych. Szczegóły znajdziesz w <a href="/prywatnosc/">polityce prywatności</a> i <a href="/regulamin/">regulaminie</a> z umową powierzenia danych.</div></details>
         </div>
+      </section>
+
+      <section class="final rv">
+        <h2>Ogarnij studio <em>w telefonie</em></h2>
+        <a class="cta" href="https://app.detaildesk.pl/rejestracja/">Wypróbuj 30 dni za darmo →</a>
+        <div class="note">Bez karty płatniczej. Potem 49 zł / mies.</div>
       </section>
 
       <footer>
@@ -172,6 +678,169 @@
         document.querySelectorAll('a[href^="https://app.detaildesk.pl/rejestracja/"]').forEach(function (a) {
           a.href = 'https://app.detaildesk.pl/rejestracja/?ref=' + encodeURIComponent(code);
         });
+      })();
+    </script>
+    <script>
+      // Interakcje strony: lekki JS bez bibliotek; prefers-reduced-motion wyłącza automatyczne animacje
+      (function () {
+        var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var $ = function (s, r) { return (r || document).querySelector(s); };
+        var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+        var hasIO = 'IntersectionObserver' in window;
+        function onView(el, cb, opts) {
+          if (!hasIO) return cb();
+          var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { io.disconnect(); cb(); } }); }, opts || { threshold: 0.3 });
+          io.observe(el);
+        }
+        var zl = function (n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' zł'; };
+
+        // 2. wjazd sekcji – tylko raz
+        var rv = $$('.rv');
+        if (reduce || !hasIO) rv.forEach(function (el) { el.classList.add('in'); });
+        else {
+          var io = new IntersectionObserver(function (es) {
+            es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+          }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+          rv.forEach(function (el) { io.observe(el); });
+        }
+
+        // 6. liczniki
+        $$('[data-count]').forEach(function (el) {
+          var to = +el.getAttribute('data-count');
+          if (reduce || to === 0) return;
+          el.textContent = '0';
+          onView(el, function () {
+            var t0 = performance.now(), dur = 1300;
+            (function step(t) {
+              var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+              el.textContent = Math.round(to * e);
+              if (k < 1) requestAnimationFrame(step);
+            })(t0);
+          }, { threshold: 0.6 });
+        });
+
+        // 1. HERO – ekrany co 3 s
+        var scr = $$('.hero .scr'), dots = $$('.hero .dots button'), cap = $('.hero .dots-cap'), cur = 0, timer = null, heroVisible = true;
+        function show(i) {
+          cur = (i + scr.length) % scr.length;
+          scr.forEach(function (s, j) { s.classList.toggle('on', j === cur); });
+          dots.forEach(function (d, j) { d.classList.toggle('on', j === cur); d.setAttribute('aria-pressed', j === cur); });
+          cap.textContent = scr[cur].getAttribute('data-cap');
+        }
+        // automatyczne przewijanie rusza po pierwszym ruchu użytkownika (przewinięcie, dotyk, mysz) – strona szybciej „kończy się rysować”
+        var engaged = false;
+        function play() { stop(); if (!reduce && engaged && heroVisible && !document.hidden) timer = setInterval(function () { show(cur + 1); }, 3000); }
+        function engage() { if (engaged) return; engaged = true; ['scroll', 'pointermove', 'touchstart', 'keydown', 'wheel'].forEach(function (ev) { removeEventListener(ev, engage); }); setTimeout(function () { if (!timer) { show(cur + 1); play(); } }, 1200); }
+        ['scroll', 'pointermove', 'touchstart', 'keydown', 'wheel'].forEach(function (ev) { addEventListener(ev, engage, { passive: true }); });
+        function stop() { clearInterval(timer); timer = null; }
+        dots.forEach(function (d, j) { d.addEventListener('click', function () { show(j); play(); }); });
+        document.addEventListener('visibilitychange', play);
+        if (hasIO) new IntersectionObserver(function (es) { heroVisible = es[0].isIntersecting; play(); }).observe($('.hero-phone'));
+        play();
+
+        // 3. demo rezerwacji
+        var demo = $('.demo'), steps = $$('.scr', demo.querySelector('.phone')), push = $('[data-push]'), chosen = null, slot = null;
+        var dates = $('[data-dates]'), send = $('[data-send]');
+        var DN = ['nd', 'pn', 'wt', 'śr', 'cz', 'pt', 'sob'];
+        var d = new Date(), hours = ['10:00', '9:00', '8:00'], n = 0;
+        while (n < 3) {
+          d.setDate(d.getDate() + 1);
+          if (d.getDay() === 0) continue;
+          var lab = DN[d.getDay()] + ' ' + ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2);
+          var b = document.createElement('button');
+          b.type = 'button'; b.className = 'opt'; b.setAttribute('data-slot', lab + ', ' + hours[n]);
+          b.innerHTML = '<span>' + lab + '<small>godz. ' + hours[n] + '</small></span><em>wolne</em>';
+          dates.appendChild(b); n++;
+        }
+        function step(k) { steps.forEach(function (s, j) { s.classList.toggle('on', j === k); }); }
+        $$('[data-svc]', demo).forEach(function (b) {
+          b.addEventListener('click', function () {
+            chosen = b.getAttribute('data-svc');
+            $('[data-chosen]').textContent = chosen + ' · ' + b.getAttribute('data-price');
+            setTimeout(function () { step(1); var f = $('[data-slot]', demo); if (f) f.focus({ preventScroll: true }); }, reduce ? 0 : 160);
+          });
+        });
+        dates.addEventListener('click', function (e) {
+          var b = e.target.closest('[data-slot]'); if (!b) return;
+          $$('[data-slot]', dates).forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+          slot = b.getAttribute('data-slot'); send.disabled = false;
+        });
+        send.addEventListener('click', function () {
+          step(2);
+          $('[data-push-txt]').textContent = chosen + ' · ' + slot;
+          setTimeout(function () { push.classList.add('show'); }, reduce ? 0 : 450);
+        });
+        $('[data-again]').addEventListener('click', function () {
+          push.classList.remove('show'); slot = null; send.disabled = true;
+          $$('[data-slot]', dates).forEach(function (x) { x.classList.remove('on'); });
+          step(0);
+        });
+
+        // 4. przed / po
+        var ba = $('.ba'), rng = $('input', ba), ready = $('[data-ready]'), shown = false, touched = false;
+        function setPos(v) {
+          ba.style.setProperty('--pos', v + '%');
+          if (v <= 20 && !shown) { shown = true; ready.classList.add('show'); }
+          if (v > 40 && shown) { shown = false; ready.classList.remove('show'); }
+        }
+        rng.addEventListener('input', function () { touched = true; setPos(+rng.value); });
+        onView(ba, function () {
+          if (reduce) { rng.value = 50; return; }
+          var t0 = performance.now(), from = 50, to = 92, back = 6;
+          (function anim(t) {
+            if (touched) return;
+            var k = (t - t0) / 2600, v;
+            if (k < .3) v = from + (to - from) * ease(k / .3);
+            else if (k < 1) v = to + (back - to) * ease((k - .3) / .7);
+            else v = back;
+            rng.value = v; setPos(v);
+            if (k < 1) requestAnimationFrame(anim);
+          })(t0);
+        }, { threshold: 0.55 });
+        function ease(x) { return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
+
+        // 5. karuzela
+        var track = $('.track'), slides = $$('.slide', track), cd = $$('.cdots i'), raf = 0;
+        function idx() {
+          var c = track.scrollLeft + track.clientWidth / 2, best = 0, bd = 1e9;
+          slides.forEach(function (s, j) { var m = s.offsetLeft + s.offsetWidth / 2, dd = Math.abs(m - c); if (dd < bd) { bd = dd; best = j; } });
+          return best;
+        }
+        track.addEventListener('scroll', function () {
+          if (raf) return;
+          raf = requestAnimationFrame(function () { raf = 0; var i = idx(); cd.forEach(function (x, j) { x.classList.toggle('on', j === i); }); });
+        }, { passive: true });
+        function go(dir) {
+          var i = Math.max(0, Math.min(slides.length - 1, idx() + dir)), s = slides[i];
+          track.scrollTo({ left: s.offsetLeft - (track.clientWidth - s.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
+        }
+        $('[data-prev]').addEventListener('click', function () { go(-1); });
+        $('[data-next]').addEventListener('click', function () { go(1); });
+        track.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') { e.preventDefault(); go(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); } });
+
+        // 7. kalkulator Booksy vs DetailDesk
+        var cn = $('#c-n'), cp = $('#c-p'), rate = 0.45, BOOKSY = 145, DD = 49;
+        function fill(r) { r.style.setProperty('--fill', ((r.value - r.min) / (r.max - r.min) * 100) + '%'); }
+        function calc() {
+          var n = +cn.value, p = +cp.value, prov = rate * n * p, bk = BOOKSY + prov, save = Math.max(0, bk - DD);
+          $('#o-n').textContent = n; $('#o-p').textContent = zl(p);
+          $('#r-b').textContent = zl(bk);
+          $('#r-b-d').textContent = zl(BOOKSY) + ' abonament + ' + zl(prov) + ' prowizji Boost';
+          $('#r-m').textContent = zl(save); $('#r-y').textContent = zl(save * 12);
+          var max = Math.max(bk, DD);
+          $('#b-b').style.width = (bk / max * 100) + '%';
+          $('#b-d').style.width = Math.max(2, DD / max * 100) + '%';
+          fill(cn); fill(cp);
+        }
+        cn.addEventListener('input', calc); cp.addEventListener('input', calc);
+        $$('[data-rate]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            rate = +b.getAttribute('data-rate');
+            $$('[data-rate]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+            calc();
+          });
+        });
+        calc();
       })();
     </script>
   </body>

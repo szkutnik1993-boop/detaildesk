@@ -11,6 +11,7 @@ const OUT = 'site-dist';
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT);
 for (const p of ['assets', 'umow', 'zlecenie', 'prywatnosc', 'regulamin']) cpSync(`dist/${p}`, `${OUT}/${p}`, { recursive: true });
+if (existsSync('site/img')) cpSync('site/img', `${OUT}/img`, { recursive: true }); // obrazy strony głównej (WebP)
 for (const f of ['favicon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png']) if (existsSync(`dist/${f}`)) copyFileSync(`dist/${f}`, `${OUT}/${f}`);
 // strona główna (z linkami do podstron w stopce) + podstrony SEO
 writeFileSync(`${OUT}/index.html`, readFileSync('site/index.html', 'utf8').replace('<!--SEO-LINKS-->', footerLinks(null)));
