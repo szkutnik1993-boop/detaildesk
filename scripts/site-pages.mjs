@@ -44,7 +44,7 @@ const CSS = `
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.65}
 .wrap{max-width:780px;margin:0 auto;padding:0 20px}a{color:var(--gold)}
 header{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
-.brand{font-weight:800;letter-spacing:4px;font-size:18px;color:var(--text);text-decoration:none}.brand span{color:var(--gold)}
+.brand{font-weight:800;letter-spacing:4px;font-size:18px;color:var(--text);text-decoration:none}.brand img{display:block;height:30px;width:auto}
 .login{color:var(--muted);text-decoration:none;padding:10px 14px;border:1px solid var(--line);border-radius:12px}
 h1{font-size:clamp(28px,5vw,42px);line-height:1.15;margin:28px 0 16px;letter-spacing:-.3px}
 h2{font-size:21px;margin:34px 0 8px}
@@ -79,7 +79,9 @@ export function renderPage(p) {
     <meta property="og:url" content="${url}" />
     <meta property="og:title" content="${esc(p.title)}" />
     <meta property="og:description" content="${esc(p.description)}" />
-    <meta property="og:image" content="${SITE}/icon-512.png" />
+    <meta property="og:image" content="${SITE}/img/og-detaildesk.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <script type="application/ld+json">${JSON.stringify({
@@ -95,7 +97,7 @@ export function renderPage(p) {
   <body>
     <div class="wrap">
       <header>
-        <a class="brand" href="/">DETAIL<span>DESK</span></a>
+        <a class="brand" href="/" aria-label="DetailDesk – strona główna"><img src="/logo.svg" width="175" height="30" alt="DetailDesk" /></a>
         <a class="login" href="https://app.detaildesk.pl/">Zaloguj się</a>
       </header>
       <main>

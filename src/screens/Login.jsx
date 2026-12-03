@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Icon from '../components/Icon.jsx';
+import BrandLogo from '../components/BrandLogo.jsx';
 import { Field } from '../components/ui.jsx';
 import { publicPost, supabase } from '../lib/supabase.js';
 import { normWeb } from '../lib/booking.js';
@@ -120,7 +121,8 @@ export default function Login() {
 
   return (
     <div className="login">
-      <div className="brand">DETAIL<span>DESK</span></div>
+      <h1 className="sr-only">DetailDesk</h1>
+      <BrandLogo height={46} />
       <div className="muted" style={{ marginTop: 4 }}>Aplikacja dla studiów detailingu</div>
       {!sent && mode === 'register' ? (
         <form className="card form login-card" onSubmit={register} noValidate>

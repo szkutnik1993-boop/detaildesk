@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import Icon from '../components/Icon.jsx';
+import BrandLogo from '../components/BrandLogo.jsx';
 import { Field } from '../components/ui.jsx';
 import { useData, useUI } from '../store.jsx';
 import { SERVICE_CATALOG, servicesFromCatalog } from '../lib/catalog.js';
@@ -83,7 +84,7 @@ export default function Onboarding() {
 
   return (
     <div className="onboarding">
-      <div className="brand small-brand">DETAIL<span>DESK</span></div>
+      <BrandLogo height={30} />
       <h1>Witaj w DetailDesk!</h1>
       <p className="muted">Skonfiguruj studio w 2 minuty. Masz 30 dni bezpłatnego okresu próbnego (do {trialEnd}).</p>
       <ol className="ob-steps">

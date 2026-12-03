@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import { Brand, Footer, studioSlug } from './common.jsx';
 import { publicGet } from '../lib/supabase.js';
 import { LegalDoc } from './legal.jsx';
+import BrandLogo from '../components/BrandLogo.jsx';
 import { TERMS_VERSION } from '../lib/legal.js';
 import platformMd from '../legal/prywatnosc.md?raw';
 
@@ -10,7 +11,7 @@ import platformMd from '../legal/prywatnosc.md?raw';
 function PlatformPrivacy() {
   return (
     <div className="c-page">
-      <header className="c-header"><a className="c-brand" href="/"><span className="gold">DETAIL</span>DESK</a></header>
+      <header className="c-header"><a className="c-brand" href="/" aria-label="DetailDesk – strona główna"><BrandLogo height={28} /></a></header>
       <main className="prose">
         <LegalDoc md={platformMd} />
         <p className="muted small">Wersja dokumentu: {TERMS_VERSION}</p>

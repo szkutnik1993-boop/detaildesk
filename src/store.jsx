@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { TABLES, deleteDoc, deletePhoto, fetchTable, getMeta, myStudio, setMeta, setPhotoPrefix, signedUrl, uid, uploadPhoto, upsertDoc } from './lib/db.js';
 import { supabase } from './lib/supabase.js';
+import BrandLogo from './components/BrandLogo.jsx';
 import { mergeSettings } from './lib/defaults.js';
 import { nowISO } from './lib/dates.js';
 import { compressImage, downloadBlob, openBlob, shareOrDownload } from './lib/utils.js';
@@ -160,7 +161,7 @@ export function Splash({ children }) {
   return (
     <div className="splash">
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 18 }}>
-        <div className="brand">ARC<span>DETAILING</span></div>
+        <BrandLogo height={44} />
         {children}
       </div>
     </div>
