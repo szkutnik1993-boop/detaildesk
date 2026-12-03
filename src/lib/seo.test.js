@@ -44,3 +44,35 @@ describe('SEO detaildesk.pl', () => {
     expect(meta(read('regulamin/index.html'), 'robots')).toBe('index, follow');
   });
 });
+
+import { PAGES } from '../../site/pages.mjs';
+import { renderPage, footerLinks } from '../../scripts/site-pages.mjs';
+import { RESERVED_SLUGS } from './subscription.js';
+
+describe('podstrony SEO', () => {
+  it('są 4 podstrony o wymaganych adresach', () => {
+    expect(PAGES.map((p) => p.slug)).toEqual(['program-dla-studia-detailingowego', 'rezerwacje-online-detailing', 'protokol-przyjecia-auta', 'aplikacja-dla-myjni-recznej']);
+  });
+  for (const p of PAGES) {
+    it(`${p.slug}: ~500 słów, title, description, H1, przycisk, canonical`, () => {
+      const html = renderPage(p);
+      const words = (p.h1 + ' ' + p.body.replace(/<[^>]+>/g, ' ')).split(/\s+/).filter((w) => /[\p{L}\d]/u.test(w)).length;
+      expect(words).toBeGreaterThanOrEqual(450);
+      expect(words).toBeLessThanOrEqual(600);
+      expect(p.title.length).toBeLessThanOrEqual(65);
+      expect(p.description.length).toBeGreaterThanOrEqual(120);
+      expect(p.description.length).toBeLessThanOrEqual(160);
+      expect((html.match(/<h1>/g) || []).length).toBe(1);
+      expect(html).toContain('Wypróbuj 30 dni za darmo');
+      expect(html).toContain(`<link rel="canonical" href="https://detaildesk.pl/${p.slug}/" />`);
+      expect(JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@type']).toBe('BreadcrumbList');
+    });
+  }
+  it('stopka linkuje do wszystkich podstron; studio nie zajmie ich adresów', () => {
+    const f = footerLinks(null);
+    for (const p of PAGES) {
+      expect(f).toContain(`href="/${p.slug}/"`);
+      expect(RESERVED_SLUGS).toContain(p.slug);
+    }
+  });
+});

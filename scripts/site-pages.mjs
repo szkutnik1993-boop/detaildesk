@@ -1,0 +1,106 @@
+// Układ podstron SEO detaildesk.pl (treść w site/pages.mjs). Używane przez scripts/build-site.mjs.
+import { PAGES, CTA_URL } from '../site/pages.mjs';
+
+const SITE = 'https://detaildesk.pl';
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+// linki do podstron w stopce (strona główna i podstrony)
+export const footerLinks = (current) =>
+  `<nav class="seo-links" aria-label="Dla studiów i myjni">${PAGES.map((p) =>
+    p.slug === current ? `<span aria-current="page">${esc(p.nav)}</span>` : `<a href="/${p.slug}/">${esc(p.nav)}</a>`
+  ).join(' · ')}</nav>`;
+
+// kod polecający partnera (?ref=…) – to samo co na stronie głównej
+const REF_SCRIPT = `<script>(function(){var K='dd-ref',R=/^[A-Z0-9_-]{2,32}$/,c=null;try{var u=(new URLSearchParams(location.search).get('ref')||'').trim().toUpperCase();if(R.test(u))localStorage.setItem(K,JSON.stringify({code:u,exp:Date.now()+30*86400000}));var v=JSON.parse(localStorage.getItem(K)||'null');if(v&&v.exp>Date.now()&&R.test(v.code))c=v.code;else if(v)localStorage.removeItem(K)}catch(e){}if(!c)return;document.querySelectorAll('a[href^="${CTA_URL}"]').forEach(function(a){a.href='${CTA_URL}?ref='+encodeURIComponent(c)})})();</script>`;
+
+const CSS = `
+:root{--bg:#0e0f11;--card:#17191c;--line:#26292e;--text:#f2f2f0;--muted:#a3a7ae;--gold:#c9a45c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.65}
+.wrap{max-width:780px;margin:0 auto;padding:0 20px}a{color:var(--gold)}
+header{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+.brand{font-weight:800;letter-spacing:4px;font-size:18px;color:var(--text);text-decoration:none}.brand span{color:var(--gold)}
+.login{color:var(--muted);text-decoration:none;padding:10px 14px;border:1px solid var(--line);border-radius:12px}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.15;margin:28px 0 16px;letter-spacing:-.3px}
+h2{font-size:21px;margin:34px 0 8px}
+p{color:#d4d6d9;margin:0 0 14px;font-size:17px}.lead{font-size:19px;color:var(--text)}
+b{color:var(--text)}
+.cta{display:inline-flex;align-items:center;gap:10px;background:var(--gold);color:#17130b;font-weight:700;text-decoration:none;padding:15px 22px;border-radius:14px;font-size:17px;margin:8px 0 6px}
+.note{color:var(--muted);font-size:14px;margin:0 0 10px}
+.cta-box{background:var(--card);border:1px solid rgba(201,164,92,.5);border-radius:18px;padding:22px;margin:36px 0 10px}
+.cta-box h2{margin-top:0}
+.related{margin:30px 0 10px}.related ul{padding-left:18px;color:#d4d6d9}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding:22px 0 40px;margin-top:40px;display:flex;flex-direction:column;gap:10px}
+footer a{color:var(--muted)}.seo-links{line-height:1.9}.seo-links span{color:var(--text)}
+`;
+
+export function renderPage(p) {
+  const url = `${SITE}/${p.slug}/`;
+  const others = PAGES.filter((x) => x.slug !== p.slug);
+  return `<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0E0F11" />
+    <meta name="color-scheme" content="dark" />
+    <title>${esc(p.title)}</title>
+    <meta name="description" content="${esc(p.description)}" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="${url}" />
+    <meta property="og:type" content="article" />
+    <meta property="og:locale" content="pl_PL" />
+    <meta property="og:site_name" content="DetailDesk" />
+    <meta property="og:url" content="${url}" />
+    <meta property="og:title" content="${esc(p.title)}" />
+    <meta property="og:description" content="${esc(p.description)}" />
+    <meta property="og:image" content="${SITE}/icon-512.png" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script type="application/ld+json">${JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'DetailDesk', item: `${SITE}/` },
+        { '@type': 'ListItem', position: 2, name: p.nav, item: url },
+      ],
+    })}</script>
+    <style>${CSS}</style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <a class="brand" href="/">DETAIL<span>DESK</span></a>
+        <a class="login" href="https://app.detaildesk.pl/">Zaloguj się</a>
+      </header>
+      <main>
+        <article>
+          <h1>${esc(p.h1)}</h1>
+          <a class="cta" href="${CTA_URL}">Wypróbuj 30 dni za darmo →</a>
+          <p class="note">Bez karty płatniczej. Potem 49 zł / mies.</p>
+          ${p.body.trim()}
+        </article>
+        <section class="cta-box">
+          <h2>Sprawdź DetailDesk w swoim studiu</h2>
+          <p>Załóż konto w 2 minuty, ustaw cennik i wyślij klientom link do rezerwacji. Przez 30 dni nic nie płacisz.</p>
+          <a class="cta" href="${CTA_URL}">Wypróbuj 30 dni za darmo →</a>
+        </section>
+        <section class="related">
+          <h2>Zobacz też</h2>
+          <ul>
+            ${others.map((x) => `<li><a href="/${x.slug}/">${esc(x.nav)}</a></li>`).join('\n            ')}
+            <li><a href="/#cennik">Cennik DetailDesk</a></li>
+          </ul>
+        </section>
+      </main>
+      <footer>
+        ${footerLinks(p.slug)}
+        <span>© DetailDesk · <a href="/">detaildesk.pl</a> · <a href="https://app.detaildesk.pl/">Logowanie dla studiów</a> · <a href="/regulamin/">Regulamin</a> · <a href="/prywatnosc/">Polityka prywatności</a> · <a href="mailto:arccardetailing@gmail.com">Kontakt</a></span>
+      </footer>
+    </div>
+    ${REF_SCRIPT}
+  </body>
+</html>
+`;
+}
+
+export { PAGES };

@@ -4,14 +4,20 @@
 //   /zlecenie/?t=…   → strona zlecenia klienta
 //   /prywatnosc/     → polityka prywatności studia
 //   /umow/?s=…       → stary format linku (zgodność)
-import { cpSync, mkdirSync, rmSync, writeFileSync, copyFileSync, existsSync } from 'node:fs';
+import { cpSync, mkdirSync, rmSync, writeFileSync, copyFileSync, existsSync, readFileSync } from 'node:fs';
+import { PAGES, renderPage, footerLinks } from './site-pages.mjs';
 
 const OUT = 'site-dist';
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT);
 for (const p of ['assets', 'umow', 'zlecenie', 'prywatnosc', 'regulamin']) cpSync(`dist/${p}`, `${OUT}/${p}`, { recursive: true });
 for (const f of ['favicon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png']) if (existsSync(`dist/${f}`)) copyFileSync(`dist/${f}`, `${OUT}/${f}`);
-copyFileSync('site/index.html', `${OUT}/index.html`);
+// strona główna (z linkami do podstron w stopce) + podstrony SEO
+writeFileSync(`${OUT}/index.html`, readFileSync('site/index.html', 'utf8').replace('<!--SEO-LINKS-->', footerLinks(null)));
+for (const p of PAGES) {
+  mkdirSync(`${OUT}/${p.slug}`, { recursive: true });
+  writeFileSync(`${OUT}/${p.slug}/index.html`, renderPage(p));
+}
 copyFileSync(`${OUT}/umow/index.html`, `${OUT}/404.html`); // detaildesk.pl/<slug> → formularz rezerwacji
 // przekierowanie do rejestracji z zachowaniem kodu polecającego (?ref= z adresu albo zapamiętany na tej stronie)
 writeFileSync(`${OUT}/rejestracja.html`, `<!doctype html><meta charset="utf-8"><script>var q=location.search;try{if(!/[?&]ref=/.test(q)){var v=JSON.parse(localStorage.getItem('dd-ref')||'null');if(v&&v.exp>Date.now())q='?ref='+encodeURIComponent(v.code)}}catch(e){}location.replace('https://app.detaildesk.pl/rejestracja/'+q)</script><a href="https://app.detaildesk.pl/rejestracja/">Załóż konto studia</a>`);
@@ -25,6 +31,7 @@ const pages = [
   { loc: '/', changefreq: 'weekly', priority: '1.0' },
   { loc: '/regulamin/', changefreq: 'monthly', priority: '0.3' },
   { loc: '/prywatnosc/', changefreq: 'monthly', priority: '0.3' },
+  ...PAGES.map((p) => ({ loc: `/${p.slug}/`, changefreq: 'monthly', priority: '0.8' })),
 ];
 writeFileSync(
   `${OUT}/sitemap.xml`,

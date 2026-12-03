@@ -7,7 +7,7 @@ import '../styles.css';
 import './client.css';
 import { webHref } from '../lib/booking.js';
 
-const RESERVED_PATHS = ['umow', 'zlecenie', 'prywatnosc', 'regulamin', 'rejestracja', 'assets', 'index.html', '404.html'];
+const RESERVED_PATHS = ['umow', 'zlecenie', 'prywatnosc', 'regulamin', 'rejestracja', 'assets', 'index.html', '404.html', 'program-dla-studia-detailingowego', 'rezerwacje-online-detailing', 'protokol-przyjecia-auta', 'aplikacja-dla-myjni-recznej'];
 export const studioSlug = () => {
   const q = new URLSearchParams(window.location.search).get('s');
   if (q) return q;
