@@ -33,5 +33,9 @@ writeFileSync(
     '\n</urlset>\n'
 );
 writeFileSync(`${OUT}/robots.txt`, `User-agent: *\nAllow: /\nDisallow: /zlecenie/\nDisallow: /umow/\n\nSitemap: ${SITE}/sitemap.xml\n`);
+// app.detaildesk.pl (build aplikacji w dist/): ta sama mapa witryny + robots.txt wskazujący na detaildesk.pl.
+// Aplikacja ma meta „noindex”, więc robots jej nie blokuje – Google musi móc odczytać noindex.
+copyFileSync(`${OUT}/sitemap.xml`, 'dist/sitemap.xml');
+writeFileSync('dist/robots.txt', `# app.detaildesk.pl – aplikacja studiów (strony mają noindex). Strona publiczna: ${SITE}/\nUser-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 writeFileSync(`${OUT}/.nojekyll`, '');
 console.log('✓ strona detaildesk.pl złożona w', OUT);
