@@ -76,3 +76,35 @@ describe('podstrony SEO', () => {
     }
   });
 });
+
+import { renderOpinie, companyFooter } from '../../scripts/site-pages.mjs';
+import { OPINIE } from '../../site/opinie.mjs';
+
+describe('strona główna: opinie i stopka', () => {
+  it('pusta lista opinii = brak sekcji', () => {
+    expect(renderOpinie([])).toBe('');
+    expect(renderOpinie(undefined)).toBe('');
+    expect(Array.isArray(OPINIE)).toBe(true);
+  });
+  it('opinie są escapowane i mają autora', () => {
+    const h = renderOpinie([{ tekst: 'Super <b>apka</b>', autor: 'Jan Kowalski', studio: 'Studio X', miasto: 'Płock', ocena: 5 }]);
+    expect(h).toContain('Super &lt;b&gt;apka&lt;/b&gt;');
+    expect(h).toContain('Jan Kowalski');
+    expect(h).toContain('Studio X, Płock');
+    expect(h).toContain('★★★★★');
+  });
+  it('stopka: usługodawca, adres, NIP, kontakt', () => {
+    const f = companyFooter();
+    expect(f).toContain('Tomasz Szkutnik');
+    expect(f).toContain('Arcelin 16B, 09-100 Płońsk');
+    expect(f).not.toContain('NIP');
+    expect(companyFooter({ name: 'A', address: 'B', nip: '123', email: 'x@y.pl' })).toContain('NIP: 123');
+    expect(f).toContain('mailto:arccardetailing@gmail.com');
+  });
+  it('strona główna ma znaczniki na stopkę i opinie, 2 przyciski CTA', () => {
+    const site = read('site/index.html');
+    expect(site).toContain('<!--FIRMA-->');
+    expect(site).toContain('<!--OPINIE-->');
+    expect((site.match(/class="cta"/g) || []).length).toBe(2);
+  });
+});

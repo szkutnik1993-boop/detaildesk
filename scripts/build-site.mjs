@@ -5,7 +5,8 @@
 //   /prywatnosc/     → polityka prywatności studia
 //   /umow/?s=…       → stary format linku (zgodność)
 import { cpSync, mkdirSync, rmSync, writeFileSync, copyFileSync, existsSync, readFileSync } from 'node:fs';
-import { PAGES, renderPage, footerLinks } from './site-pages.mjs';
+import { PAGES, renderPage, footerLinks, companyFooter, renderOpinie } from './site-pages.mjs';
+import { OPINIE } from '../site/opinie.mjs';
 
 const OUT = 'site-dist';
 rmSync(OUT, { recursive: true, force: true });
@@ -14,7 +15,12 @@ for (const p of ['assets', 'umow', 'zlecenie', 'prywatnosc', 'regulamin']) cpSyn
 if (existsSync('site/img')) cpSync('site/img', `${OUT}/img`, { recursive: true }); // obrazy strony głównej (WebP)
 for (const f of ['favicon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png']) if (existsSync(`dist/${f}`)) copyFileSync(`dist/${f}`, `${OUT}/${f}`);
 // strona główna (z linkami do podstron w stopce) + podstrony SEO
-writeFileSync(`${OUT}/index.html`, readFileSync('site/index.html', 'utf8').replace('<!--SEO-LINKS-->', footerLinks(null)));
+const landingHtml = (opinie = OPINIE) =>
+  readFileSync('site/index.html', 'utf8')
+    .replace('<!--SEO-LINKS-->', footerLinks(null))
+    .replace('<!--FIRMA-->', companyFooter())
+    .replace('<!--OPINIE-->\n', renderOpinie(opinie));
+writeFileSync(`${OUT}/index.html`, landingHtml());
 for (const p of PAGES) {
   mkdirSync(`${OUT}/${p.slug}`, { recursive: true });
   writeFileSync(`${OUT}/${p.slug}/index.html`, renderPage(p));

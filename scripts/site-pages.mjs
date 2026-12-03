@@ -1,8 +1,34 @@
 // Układ podstron SEO detaildesk.pl (treść w site/pages.mjs). Używane przez scripts/build-site.mjs.
-import { PAGES, CTA_URL } from '../site/pages.mjs';
+import { PAGES, CTA_URL, COMPANY } from '../site/pages.mjs';
 
 const SITE = 'https://detaildesk.pl';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+// dane usługodawcy + kontakt (stopka)
+export const companyFooter = (c = COMPANY) =>
+  `<span class="company">© DetailDesk · <b>${esc(c.name)}</b>, ${esc(c.address)}${c.nip ? `, NIP: ${esc(c.nip)}` : ''} · Kontakt: <a href="mailto:${esc(c.email)}">${esc(c.email)}</a></span>`;
+
+// sekcja opinii – pusta lista = brak sekcji
+export function renderOpinie(list) {
+  const items = (list || []).filter((o) => o && o.tekst && o.autor);
+  if (!items.length) return '';
+  const initials = (n) => n.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+  return `      <!-- OPINIE -->
+      <section aria-labelledby="op-h">
+        <div class="rv">
+          <p class="kicker">Opinie</p>
+          <h2 id="op-h">Co mówią <em>studia</em></h2>
+        </div>
+        <div class="reviews">
+${items.map((o, i) => `          <figure class="review rv" style="--d:${(i % 3) * 0.08}s">
+            ${o.ocena ? `<div class="stars" aria-label="Ocena ${o.ocena} na 5">${'★'.repeat(o.ocena)}${'☆'.repeat(5 - o.ocena)}</div>` : ''}
+            <blockquote>„${esc(o.tekst)}”</blockquote>
+            <figcaption><span class="av" aria-hidden="true">${esc(initials(o.autor))}</span><span><b>${esc(o.autor)}</b><span>${esc([o.studio, o.miasto].filter(Boolean).join(', '))}</span></span></figcaption>
+          </figure>`).join('\n')}
+        </div>
+      </section>
+`;
+}
 
 // linki do podstron w stopce (strona główna i podstrony)
 export const footerLinks = (current) =>
@@ -94,7 +120,8 @@ export function renderPage(p) {
       </main>
       <footer>
         ${footerLinks(p.slug)}
-        <span>© DetailDesk · <a href="/">detaildesk.pl</a> · <a href="https://app.detaildesk.pl/">Logowanie dla studiów</a> · <a href="/regulamin/">Regulamin</a> · <a href="/prywatnosc/">Polityka prywatności</a> · <a href="mailto:arccardetailing@gmail.com">Kontakt</a></span>
+        ${companyFooter()}
+        <span><a href="/">detaildesk.pl</a> · <a href="https://app.detaildesk.pl/">Logowanie dla studiów</a> · <a href="/regulamin/">Regulamin</a> · <a href="/prywatnosc/">Polityka prywatności</a></span>
       </footer>
     </div>
     ${REF_SCRIPT}

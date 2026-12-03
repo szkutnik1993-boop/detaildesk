@@ -3,6 +3,14 @@
 
 export const CTA_URL = 'https://app.detaildesk.pl/rejestracja/';
 
+// Usługodawca – stopka wszystkich stron detaildesk.pl (te same dane co w regulaminie)
+export const COMPANY = {
+  name: 'Tomasz Szkutnik',
+  address: 'Arcelin 16B, 09-100 Płońsk',
+  nip: '', // do uzupełnienia – bez NIP-u stopka go nie pokazuje
+  email: 'arccardetailing@gmail.com',
+};
+
 export const PAGES = [
   {
     slug: 'program-dla-studia-detailingowego',
@@ -38,7 +46,7 @@ export const PAGES = [
 <p><b>Czy mogę przenieść klientów z zeszytu?</b> Auta i klientów dodajesz ręcznie albo przy pierwszej wizycie – przy przyjęciu auta karta tworzy się sama. Po kilku tygodniach masz całą bazę stałych klientów w telefonie.</p>
 
 <h2>Ile to kosztuje?</h2>
-<p>Pierwsze 30 dni za darmo, bez podawania karty. Potem 49 zł miesięcznie, a dla pierwszych dziesięciu studiów 29 zł na stałe. Cena końcowa, bez VAT (zwolnienie z art. 113 ust. 1). Bez prowizji od rezerwacji i bez umowy na rok – rezygnujesz, kiedy chcesz.</p>
+<p>Pierwsze 30 dni za darmo, bez podawania karty. Potem 49 zł miesięcznie, a dla pierwszych dziesięciu studiów 29 zł/mies., dopóki korzystasz. Cena końcowa, bez VAT (zwolnienie z art. 113 ust. 1). Bez prowizji od rezerwacji i bez umowy na rok – rezygnujesz, kiedy chcesz.</p>
 `,
   },
   {
@@ -148,7 +156,7 @@ export const PAGES = [
 <p><b>Mam stanowisko bez zasięgu Wi-Fi.</b> Wystarczy internet w telefonie. Aplikacja jest lekka, a zdjęcia są zmniejszane przed wysłaniem.</p>
 
 <h2>Spróbuj w sezonie</h2>
-<p>Pierwsze 30 dni są za darmo, bez podawania karty. Potem 49 zł miesięcznie, a dla pierwszych dziesięciu studiów i myjni 29 zł na stałe. Bez prowizji od rezerwacji i bez długiej umowy.</p>
+<p>Pierwsze 30 dni są za darmo, bez podawania karty. Potem 49 zł miesięcznie, a dla pierwszych dziesięciu studiów i myjni 29 zł/mies., dopóki korzystasz. Bez prowizji od rezerwacji i bez długiej umowy.</p>
 `,
   },
 ];

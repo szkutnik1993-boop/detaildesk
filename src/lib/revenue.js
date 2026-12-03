@@ -1,6 +1,7 @@
 // Przychód platformy: kwartalny limit działalności nierejestrowanej, cena domyślna, ewidencja sprzedaży (CSV).
 export const QUARTER_LIMIT_CENTS = 1081350; // 10 813,50 zł
-export const FOUNDER_SLOTS = 10;
+import { FOUNDER_SLOTS } from '../../supabase/functions/_shared/founders.js';
+export { FOUNDER_SLOTS };
 export const FOUNDER_PRICE_CENTS = 2900;
 export const REGULAR_PRICE_CENTS = 4900;
 

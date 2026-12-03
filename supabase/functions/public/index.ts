@@ -13,6 +13,7 @@ import { formatMoney, servicesLabel } from '../_shared/pricing.js';
 import { safeSlug, trialEnd } from '../_shared/subscription.js';
 import { TERMS_VERSION } from '../_shared/legal.js';
 import { normRef } from '../_shared/referral.js';
+import { foundersStatus } from '../_shared/founders.js';
 
 const TOKEN_RE = /^[a-f0-9]{48}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -233,6 +234,15 @@ async function handleRegister(req, db) {
   }
 }
 
+// licznik oferty założycielskiej na detaildesk.pl – tylko liczby
+async function handleFounders(db) {
+  const { count, error } = await db.from('studios').select('id', { count: 'exact', head: true }).neq('plan', 'lifetime');
+  if (error) throw error;
+  const res = json({ ok: true, ...foundersStatus(count) });
+  res.headers.set('cache-control', 'public, max-age=300');
+  return res;
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   const url = new URL(req.url);
@@ -242,6 +252,7 @@ Deno.serve(async (req) => {
     if (req.method === 'GET' && action === 'config') return await handleConfig(url, db);
     if (req.method === 'GET' && action === 'job') return await handleJob(url, db);
     if (req.method === 'GET' && action === 'ics') return await handleIcs(url, db);
+    if (req.method === 'GET' && action === 'founders') return await handleFounders(db);
     if (req.method === 'POST' && action === 'request') return await handleRequest(req, url, db);
     if (req.method === 'POST' && action === 'register') return await handleRegister(req, db);
     return json({ ok: false, error: 'Nieznana akcja' }, 404);
