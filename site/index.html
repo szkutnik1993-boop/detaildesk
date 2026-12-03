@@ -127,8 +127,10 @@
       /* ---------- liczniki ---------- */
       .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 10px 0 0; }
       .stat { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px 16px; text-align: center; }
-      .stat strong { display: block; font-size: clamp(30px, 5vw, 44px); font-weight: 800; color: var(--gold); line-height: 1.1; font-variant-numeric: tabular-nums; }
-      .stat span { color: var(--muted); font-size: 14px; }
+      .stat-v { display: flex; align-items: baseline; justify-content: center; gap: .14em; color: var(--gold); font-weight: 800; line-height: 1; font-size: clamp(38px, 2.2vw + 26px, 54px); letter-spacing: -1px; }
+      .stat-n { font-variant-numeric: tabular-nums; }
+      .stat-u { font-size: .4em; font-weight: 700; letter-spacing: 0; }
+      .stat-d { display: block; margin-top: 10px; color: var(--muted); font-size: 13px; line-height: 1.35; }
 
       /* ---------- funkcje ---------- */
       .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; margin-top: 24px; }
@@ -368,10 +370,10 @@
 
       <!-- 6. LICZNIKI -->
       <div class="stats">
-        <div class="stat rv"><strong><span data-count="5">5</span> min</strong><span>i studio gotowe do pracy</span></div>
-        <div class="stat rv" style="--d:.08s"><strong><span data-count="0">0</span> zł</strong><span>prowizji od rezerwacji</span></div>
-        <div class="stat rv" style="--d:.16s"><strong><span data-count="30">30</span> dni</strong><span>za darmo, bez karty</span></div>
-        <div class="stat rv" style="--d:.24s"><strong><span data-count="49">49</span> zł</strong><span>miesięcznie, bez umowy</span></div>
+        <div class="stat rv"><strong class="stat-v"><span class="stat-n" data-count="5">5</span><span class="stat-u">min</span></strong><span class="stat-d">i studio gotowe do pracy</span></div>
+        <div class="stat rv" style="--d:.08s"><strong class="stat-v"><span class="stat-n" data-count="0">0</span><span class="stat-u">zł</span></strong><span class="stat-d">prowizji od rezerwacji</span></div>
+        <div class="stat rv" style="--d:.16s"><strong class="stat-v"><span class="stat-n" data-count="30">30</span><span class="stat-u">dni</span></strong><span class="stat-d">za darmo, bez karty</span></div>
+        <div class="stat rv" style="--d:.24s"><strong class="stat-v"><span class="stat-n" data-count="49">49</span><span class="stat-u">zł</span></strong><span class="stat-d">miesięcznie, bez umowy</span></div>
       </div>
 
       <section aria-labelledby="fun-h">
