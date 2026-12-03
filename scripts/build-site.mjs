@@ -18,6 +18,20 @@ writeFileSync(`${OUT}/rejestracja.html`, `<!doctype html><meta charset="utf-8"><
 mkdirSync(`${OUT}/rejestracja`);
 copyFileSync(`${OUT}/rejestracja.html`, `${OUT}/rejestracja/index.html`);
 writeFileSync(`${OUT}/CNAME`, 'detaildesk.pl\n');
-writeFileSync(`${OUT}/robots.txt`, 'User-agent: *\nDisallow: /zlecenie/\n');
+// wyszukiwarki: strony publiczne w mapie witryny; strony zleceń klientów i formularze studiów poza indeksem
+const SITE = 'https://detaildesk.pl';
+const lastmod = new Date().toISOString().slice(0, 10);
+const pages = [
+  { loc: '/', changefreq: 'weekly', priority: '1.0' },
+  { loc: '/regulamin/', changefreq: 'monthly', priority: '0.3' },
+  { loc: '/prywatnosc/', changefreq: 'monthly', priority: '0.3' },
+];
+writeFileSync(
+  `${OUT}/sitemap.xml`,
+  '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    pages.map((p) => `  <url><loc>${SITE}${p.loc}</loc><lastmod>${lastmod}</lastmod><changefreq>${p.changefreq}</changefreq><priority>${p.priority}</priority></url>`).join('\n') +
+    '\n</urlset>\n'
+);
+writeFileSync(`${OUT}/robots.txt`, `User-agent: *\nAllow: /\nDisallow: /zlecenie/\nDisallow: /umow/\n\nSitemap: ${SITE}/sitemap.xml\n`);
 writeFileSync(`${OUT}/.nojekyll`, '');
 console.log('✓ strona detaildesk.pl złożona w', OUT);
