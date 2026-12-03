@@ -140,35 +140,72 @@
       .card b { color: var(--gold); font-weight: 600; }
 
       /* ---------- demo rezerwacji ---------- */
-      .split { display: grid; grid-template-columns: .9fr 1.1fr; gap: 40px; align-items: center; }
-      .duo { display: flex; gap: 22px; justify-content: center; align-items: flex-start; }
-      .duo .phone { width: 250px; height: 520px; }
-      .duo .phone.small { margin-top: 40px; }
-      .duo-cap { text-align: center; color: var(--muted); font-size: 13px; margin-top: 10px; }
-      .demo .scr { opacity: 1; transform: none; display: none; }
-      .demo .scr.on { display: block; animation: slidein .45s ease both; }
+      .demo-head { max-width: 760px; }
+      .stage { display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 14px; max-width: 920px; margin: 30px auto 0; }
+      .dev { display: grid; justify-items: center; }
+      .dev-label { color: var(--gold); font-weight: 800; font-size: 19px; margin: 0 0 14px; }
+      .demo .phone { width: min(300px, 100%); height: 590px; }
+      .demo .screen { font-size: 15px; background: #0b0c0e; }
+      .demo .scr { position: absolute; inset: 0; padding: 60px 18px 22px; opacity: 1; transform: none; display: none; }
+      .demo .scr.on { display: flex; flex-direction: column; gap: 14px; animation: slidein .4s ease both; }
       @keyframes slidein { from { opacity: 0; transform: translateX(16px); } }
-      .opt { display: flex; justify-content: space-between; align-items: center; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px; margin-bottom: 7px; cursor: pointer; font-size: 12px; transition: border-color .2s, background .2s; }
-      .opt:hover, .opt:focus-visible { border-color: var(--gold); outline: none; }
-      .opt.on { border-color: var(--gold); background: var(--goldsoft); }
-      .opt small { display: block; color: var(--muted); font-size: 10px; }
-      .opt em { font-style: normal; color: var(--gold); font-weight: 700; white-space: nowrap; }
-      .go { width: 100%; border: 0; cursor: pointer; }
-      .go:disabled { opacity: .4; cursor: default; }
-      .steps { display: flex; gap: 4px; margin-bottom: 10px; }
-      .steps i { flex: 1; height: 3px; border-radius: 3px; background: #2c2f34; }
-      .steps i.on { background: var(--gold); }
-      .sent { text-align: center; padding-top: 50px; }
-      .sent .tick { width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 14px; display: grid; place-items: center; background: rgba(95,191,122,.15); color: var(--ok); font-size: 30px; font-weight: 800; border: 2px solid rgba(95,191,122,.6); }
-      .scr.on .tick { animation: pop .5s cubic-bezier(.3,1.6,.5,1) both .1s; }
+      .d-studio { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; color: var(--muted); }
+      .d-logo { width: 34px; height: 34px; border-radius: 10px; background: var(--gold); color: #17130b; display: grid; place-items: center; font-weight: 800; font-size: 14px; font-style: normal; flex: none; }
+      .d-h { font-size: 25px; font-weight: 800; letter-spacing: -.3px; line-height: 1.15; }
+      .d-sub { color: #c4c7cc; font-size: 16px; margin-top: -6px; }
+      .tile { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; min-height: 74px; padding: 0 18px; background: var(--card2); border: 2px solid #33373d; border-radius: 16px; font: inherit; font-size: 18px; font-weight: 700; color: var(--text); cursor: pointer; text-align: left; transition: border-color .2s, background .2s, transform .15s; }
+      .tile b { color: var(--gold); font-size: 19px; white-space: nowrap; }
+      .tile:hover, .tile:focus-visible { border-color: var(--gold); outline: none; }
+      .tile:active { transform: scale(.98); }
+      .tile.on { border-color: var(--gold); background: rgba(201,164,92,.18); }
+      .hours { display: grid; gap: 12px; }
+      .hours .tile { justify-content: center; font-size: 24px; font-weight: 800; min-height: 66px; }
+      .d-btn { display: block; width: 100%; min-height: 60px; border: 0; border-radius: 16px; background: var(--gold); color: #17130b; font: inherit; font-size: 19px; font-weight: 800; cursor: pointer; margin-top: auto; }
+      .d-btn:disabled { opacity: .3; cursor: default; }
+      .d-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+      .d-btn.pulse:not(:disabled) { animation: pulse 1.4s ease-in-out 3; }
+      @keyframes pulse { 50% { box-shadow: 0 0 0 8px rgba(201,164,92,.25); } }
+      .d-done { text-align: center; margin: auto 0; display: grid; justify-items: center; gap: 14px; }
+      .d-tick { width: 104px; height: 104px; border-radius: 50%; display: grid; place-items: center; background: var(--ok); color: #0b1a10; font-size: 56px; font-weight: 900; }
+      .d-tick.wait { background: rgba(95,191,122,.14); color: var(--ok); border: 3px solid var(--ok); }
+      .scr.on .d-tick { animation: pop .5s cubic-bezier(.3,1.6,.5,1) both .1s; }
       @keyframes pop { from { transform: scale(.3); opacity: 0; } }
-      .push { position: absolute; left: 8px; right: 8px; top: 44px; z-index: 4; background: #26282c; border: 1px solid #3a3d42; border-radius: 16px; padding: 10px 11px; box-shadow: 0 14px 30px rgba(0,0,0,.6); transform: translateY(-140%); opacity: 0; transition: transform .55s cubic-bezier(.2,1.2,.4,1), opacity .3s; font-size: 11px; }
-      .push.show { transform: none; opacity: 1; }
-      .push-h { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 9.5px; margin-bottom: 3px; }
-      .push-h i { width: 15px; height: 15px; border-radius: 4px; background: var(--gold); display: inline-block; }
-      .push-h span { margin-left: auto; }
-      .push b { display: block; font-size: 12px; }
-      .skel { height: 10px; border-radius: 5px; background: #1f2226; margin: 7px 0; }
+      .d-done p { margin: 0; font-size: 16px; color: #c4c7cc; }
+      .d-done p b { color: var(--text); font-size: 19px; }
+      .d-again { background: none; border: 0; color: var(--muted); text-decoration: underline; font: inherit; font-size: 15px; cursor: pointer; padding: 8px; }
+      .cal { display: grid; gap: 10px; }
+      .cal-row { display: flex; gap: 12px; align-items: center; background: var(--card2); border-radius: 14px; padding: 15px 14px; font-size: 16px; font-weight: 600; }
+      .cal-row time { font-weight: 800; font-size: 19px; width: 58px; flex: none; }
+      .cal-row.hint { background: none; border: 2px dashed #33373d; color: var(--muted); font-weight: 500; justify-content: center; }
+      .cal-row.new { background: rgba(201,164,92,.18); border: 2px solid var(--gold); animation: pop .5s cubic-bezier(.3,1.6,.5,1) both; }
+      .cal-row.new time { color: var(--gold); }
+      .cal-row.new em { margin-left: auto; font-style: normal; color: var(--ok); font-weight: 800; font-size: 20px; }
+      .bk-card { background: var(--card2); border: 2px solid var(--gold); border-radius: 18px; padding: 18px; display: grid; gap: 12px; margin-top: 74px; }
+      .bk-car { font-size: 24px; font-weight: 800; }
+      .bk-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 16px; color: #c4c7cc; }
+      .bk-row b { color: var(--text); font-size: 19px; text-align: right; }
+      .bk-row b.g { color: var(--gold); font-size: 21px; }
+      .dpush { position: absolute; left: 10px; right: 10px; top: 12px; z-index: 6; background: #f2f2f0; color: #0e0f11; border-radius: 18px; padding: 12px 14px; display: flex; gap: 12px; align-items: center; box-shadow: 0 14px 30px rgba(0,0,0,.6); transform: translateY(-160%); transition: transform .55s cubic-bezier(.2,1.2,.4,1); }
+      .dpush.show { transform: none; }
+      .dpush b { display: block; font-size: 17px; }
+      .dpush span { display: block; font-size: 14px; color: #33373d; }
+      .link { display: grid; gap: 26px; align-self: center; justify-items: center; width: 132px; margin-top: 40px; }
+      .flow { display: grid; justify-items: center; gap: 8px; color: #5a5f67; font-size: 15px; font-weight: 800; text-align: center; transition: color .3s; }
+      .flow .ln { position: relative; display: block; width: 116px; height: 4px; border-radius: 4px; background: #2c2f34; overflow: hidden; }
+      .flow .ln::after { content: ''; position: absolute; top: 0; left: -35%; width: 35%; height: 100%; background: var(--gold); border-radius: 4px; opacity: 0; }
+      .flow.on { color: var(--gold); }
+      .flow.on .ln { background: rgba(201,164,92,.35); }
+      .flow.on .ln::after { opacity: 1; animation: travel 1.1s ease-in-out 3 both; }
+      .flow.back.on .ln::after { animation-name: travelback; }
+      @keyframes travel { from { left: -35%; } to { left: 100%; } }
+      @keyframes travelback { from { left: 100%; } to { left: -35%; } }
+      .ar-v { display: none; }
+      .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; max-width: 920px; margin: 34px auto 0; padding: 0; list-style: none; counter-reset: krok; }
+      .how li { display: flex; gap: 12px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; font-size: 16px; font-weight: 600; transition: border-color .3s; }
+      .how li::before { counter-increment: krok; content: counter(krok); width: 38px; height: 38px; border-radius: 50%; flex: none; display: grid; place-items: center; background: #2c2f34; color: var(--text); font-weight: 800; font-size: 17px; }
+      .how li.on { border-color: var(--gold); }
+      .how li.on::before { background: var(--gold); color: #17130b; }
+      .how li.done::before { content: '✓'; background: var(--ok); color: #0b1a10; }
 
       /* ---------- opinie ---------- */
       .reviews { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 24px; }
@@ -298,24 +335,22 @@
         .hero, .split, .calc { grid-template-columns: 1fr; }
         .hero { gap: 18px; text-align: left; }
         .stats { grid-template-columns: repeat(2, 1fr); }
-        .split .txt { order: -1; }
-        .duo { gap: 10px; }
-        .duo .phone { width: 196px; height: 420px; border-radius: 36px; padding: 9px; }
-        .duo .phone.small { margin-top: 30px; }
-        .duo .screen { border-radius: 28px; font-size: 11px; }
-        .duo .scr { padding: 42px 10px 0; }
-        .duo .phone::before { top: 16px; width: 64px; height: 19px; margin-left: -32px; }
+        .stage { grid-template-columns: 1fr; justify-items: center; gap: 6px; }
+        .dev { width: 100%; }
+        .demo .phone { width: min(310px, 100%); height: 580px; }
+        .flow { grid-auto-flow: column; align-items: center; gap: 10px; }
+        .link { grid-auto-flow: column; width: auto; gap: 34px; margin: 18px 0; }
+        .flow .ln { width: 4px; height: 44px; }
+        .flow.on .ln::after { left: 0; width: 100%; height: 35%; animation-name: travelv; }
+        .flow.back.on .ln::after { animation-name: travelvback; }
+        @keyframes travelv { from { top: -35%; } to { top: 100%; } }
+        @keyframes travelvback { from { top: 100%; } to { top: -35%; } }
+        .ar-h { display: none; } .ar-v { display: inline; }
+        .how { grid-template-columns: 1fr; }
         section { padding: 44px 0; }
         .car-head .arrows { display: none; }
         .ba .push { font-size: 10.5px; padding: 7px 9px; top: 8px; right: 8px; width: min(250px, calc(100% - 16px)); }
         .ba .push b { font-size: 11.5px; }
-      }
-      @media (max-width: 440px) {
-        .duo .phone { width: 168px; height: 370px; }
-        .duo .scr { padding: 38px 8px 0; }
-        .duo .s-h { font-size: 17px; }
-        .duo .opt { padding: 8px; font-size: 11px; }
-        .duo .push { font-size: 10px; padding: 8px; }
       }
       @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
@@ -488,71 +523,78 @@
         </div>
       </section>
 
-      <!-- 3. INTERAKTYWNE DEMO REZERWACJI -->
+      <!-- 3. INTERAKTYWNE DEMO REZERWACJI: telefon klienta → Twój telefon -->
       <section id="rezerwacje" aria-labelledby="rez-h">
-        <div class="split">
-          <div class="txt rv">
-            <p class="kicker">Rezerwacje online</p>
-            <h2 id="rez-h">Sprawdź, jak to widzi <em>Twój klient</em></h2>
-            <p class="lead">Kliknij w telefonie po lewej: wybierz usługę, zaproponuj termin i wyślij. Telefon detailera od razu dostaje powiadomienie – tak jak Ty dostaniesz je na swój.</p>
-            <p class="note">Klient nie zakłada konta ani niczego nie instaluje. Termin zawsze potwierdzasz Ty.</p>
-          </div>
-          <div class="rv" style="--d:.1s">
-            <div class="duo demo">
-              <div>
-                <div class="phone">
-                  <div class="screen">
-                    <div class="scr on" data-step="1">
-                      <div class="steps" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
-                      <div class="s-h">Wybierz usługę</div>
-                      <p class="s-sub">Twoje studio · sedan</p>
-                      <div role="group" aria-label="Usługa">
-                        <button type="button" class="opt" data-svc="Mycie zewnętrzne" data-price="150 zł"><span>Mycie zewnętrzne<small>ręcznie, 2 wiadra</small></span><em>150 zł</em></button>
-                        <button type="button" class="opt" data-svc="Mycie z woskiem" data-price="250 zł"><span>Mycie z woskiem<small>połysk na 2 mies.</small></span><em>250 zł</em></button>
-                        <button type="button" class="opt" data-svc="Mycie z sealantem" data-price="350 zł"><span>Mycie z sealantem<small>ochrona na 5 mies.</small></span><em>350 zł</em></button>
-                      </div>
-                    </div>
-                    <div class="scr" data-step="2">
-                      <div class="steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></div>
-                      <div class="s-h">Kiedy pasuje?</div>
-                      <p class="s-sub" data-chosen>Mycie z woskiem · 250 zł</p>
-                      <div role="group" aria-label="Termin" data-dates></div>
-                      <button type="button" class="s-btn go" data-send disabled>Wyślij rezerwację</button>
-                    </div>
-                    <div class="scr" data-step="3">
-                      <div class="sent" role="status">
-                        <div class="tick" aria-hidden="true">✓</div>
-                        <div class="s-h">Rezerwacja wysłana ✓</div>
-                        <p class="s-sub" style="margin-top:6px">Studio potwierdzi termin.<br />Potwierdzenie dostaniesz e-mailem.</p>
-                        <button type="button" class="s-btn ghost go" data-again>Spróbuj jeszcze raz</button>
-                      </div>
-                    </div>
+        <div class="demo-head rv">
+          <p class="kicker">Rezerwacje online</p>
+          <h2 id="rez-h">Sprawdź, jak to działa – <em>kliknij w telefonie klienta</em></h2>
+          <p class="lead">Klient rezerwuje w swoim telefonie, a Ty dostajesz powiadomienie i potwierdzasz termin jednym kliknięciem. Klient nie zakłada konta ani niczego nie instaluje.</p>
+        </div>
+        <div class="stage demo rv" style="--d:.1s">
+          <div class="dev">
+            <p class="dev-label" id="lbl-k">Telefon klienta</p>
+            <div class="phone" role="group" aria-labelledby="lbl-k">
+              <div class="screen">
+                <div class="scr on" data-k="1">
+                  <div class="d-studio"><span class="d-logo" aria-hidden="true">TS</span>Twoje Studio</div>
+                  <div class="d-h">Wybierz usługę</div>
+                  <button type="button" class="tile" data-svc="Mycie" data-price="150 zł">Mycie <b>150 zł</b></button>
+                  <button type="button" class="tile" data-svc="Mycie + wosk" data-price="250 zł">Mycie + wosk <b>250 zł</b></button>
+                  <button type="button" class="tile" data-svc="Korekta" data-price="od 1200 zł">Korekta <b>od 1200 zł</b></button>
+                </div>
+                <div class="scr" data-k="2">
+                  <div class="d-h">Wybierz termin</div>
+                  <div class="d-sub" data-day>sobota</div>
+                  <div class="hours" role="group" aria-label="Wolne godziny">
+                    <button type="button" class="tile" data-hour="9:00">9:00</button>
+                    <button type="button" class="tile" data-hour="10:00">10:00</button>
+                    <button type="button" class="tile" data-hour="12:00">12:00</button>
+                  </div>
+                  <button type="button" class="d-btn" data-send disabled>Wyślij rezerwację</button>
+                </div>
+                <div class="scr" data-k="3">
+                  <div class="d-done" role="status">
+                    <div class="d-tick wait" data-tick aria-hidden="true">✓</div>
+                    <div class="d-h" data-k3-h>Rezerwacja wysłana</div>
+                    <p data-k3-p>Czekamy na potwierdzenie studia…</p>
+                    <button type="button" class="d-again" data-again>Spróbuj jeszcze raz</button>
                   </div>
                 </div>
-                <div class="duo-cap">Telefon klienta</div>
               </div>
-              <div>
-                <div class="phone small" aria-hidden="true">
-                  <div class="screen">
-                    <div class="push" data-push>
-                      <div class="push-h"><i></i>DetailDesk<span>teraz</span></div>
-                      <b>🔔 Nowa rezerwacja</b>
-                      <span data-push-txt>Mycie z woskiem · pt 10:00</span>
-                    </div>
-                    <div class="scr on">
-                      <div class="s-h">Dziś</div>
-                      <p class="s-sub">Twoje studio</p>
-                      <div class="s-card"><div class="skel" style="width:70%"></div><div class="skel" style="width:45%"></div></div>
-                      <div class="s-card"><div class="skel" style="width:60%"></div><div class="skel" style="width:35%"></div></div>
-                      <div class="s-card"><div class="skel" style="width:75%"></div><div class="skel" style="width:40%"></div></div>
-                    </div>
-                  </div>
+            </div>
+          </div>
+          <div class="link" aria-hidden="true">
+            <div class="flow" data-flow-out><span class="ar-h">Rezerwacja →</span><span class="ar-v">↓ Rezerwacja</span><i class="ln"></i></div>
+            <div class="flow back" data-flow-back><i class="ln"></i><span class="ar-h">← Potwierdzenie</span><span class="ar-v">↑ Potwierdzenie</span></div>
+          </div>
+          <div class="dev">
+            <p class="dev-label" id="lbl-t">Twój telefon</p>
+            <div class="phone" role="group" aria-labelledby="lbl-t">
+              <div class="screen">
+                <div class="dpush" data-push role="status"><i class="d-logo" aria-hidden="true">DD</i><div><b>Nowa rezerwacja</b><span data-push-txt>Audi A4 · Mycie + wosk · sob. 10:00</span></div></div>
+                <div class="scr on" data-t="1">
+                  <div class="d-h">Kalendarz</div>
+                  <div class="d-sub" data-day>sobota</div>
+                  <div class="cal" data-cal></div>
                 </div>
-                <div class="duo-cap">Telefon detailera</div>
+                <div class="scr" data-t="2">
+                  <div class="bk-card">
+                    <div class="bk-car">Audi A4</div>
+                    <div class="bk-row"><span>Usługa</span><b data-bk-svc>Mycie + wosk</b></div>
+                    <div class="bk-row"><span>Termin</span><b data-bk-when>sob. 10:00</b></div>
+                    <div class="bk-row"><span>Cena</span><b class="g" data-bk-price>250 zł</b></div>
+                  </div>
+                  <button type="button" class="d-btn pulse" data-confirm>Potwierdź</button>
+                </div>
               </div>
             </div>
           </div>
         </div>
+        <ol class="how rv">
+          <li data-how>Klient wybiera usługę i termin</li>
+          <li data-how>Dostajesz powiadomienie</li>
+          <li data-how>Potwierdzasz jednym kliknięciem</li>
+        </ol>
       </section>
 
 <!--OPINIE-->
@@ -760,43 +802,60 @@
         if (hasIO) new IntersectionObserver(function (es) { heroVisible = es[0].isIntersecting; play(); }).observe($('.hero-phone'));
         play();
 
-        // 3. demo rezerwacji
-        var demo = $('.demo'), steps = $$('.scr', demo.querySelector('.phone')), push = $('[data-push]'), chosen = null, slot = null;
-        var dates = $('[data-dates]'), send = $('[data-send]');
-        var DN = ['nd', 'pn', 'wt', 'śr', 'cz', 'pt', 'sob'];
-        var d = new Date(), hours = ['10:00', '9:00', '8:00'], n = 0;
-        while (n < 3) {
-          d.setDate(d.getDate() + 1);
-          if (d.getDay() === 0) continue;
-          var lab = DN[d.getDay()] + ' ' + ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2);
-          var b = document.createElement('button');
-          b.type = 'button'; b.className = 'opt'; b.setAttribute('data-slot', lab + ', ' + hours[n]);
-          b.innerHTML = '<span>' + lab + '<small>godz. ' + hours[n] + '</small></span><em>wolne</em>';
-          dates.appendChild(b); n++;
+        // 3. demo rezerwacji: klient wybiera usługę i godzinę → Twój telefon: powiadomienie + „Potwierdź” → klient: potwierdzone
+        var demo = $('.demo'), kScr = $$('[data-k]', demo), tScr = $$('[data-t]', demo), push = $('[data-push]', demo);
+        var sendBtn = $('[data-send]', demo), cal = $('[data-cal]', demo), how = $$('[data-how]');
+        var fOut = $('[data-flow-out]', demo), fBack = $('[data-flow-back]', demo);
+        var MG = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];
+        var sat = new Date(); do { sat.setDate(sat.getDate() + 1); } while (sat.getDay() !== 6);
+        $$('[data-day]', demo).forEach(function (el) { el.textContent = 'sobota, ' + sat.getDate() + ' ' + MG[sat.getMonth()]; });
+        var BASE = [['8:00', 'BMW X5 · Korekta'], ['14:00', 'VW Golf · Wnętrze']];
+        var svc = null, price = null, hour = null, tm = [];
+        var mins = function (t) { var p = t.split(':'); return +p[0] * 60 + +p[1]; };
+        function later(fn, ms) { tm.push(setTimeout(fn, reduce ? 0 : ms)); }
+        function pick(list, n) { list.forEach(function (el, i) { el.classList.toggle('on', i === n - 1); }); }
+        function steps(active, done) { how.forEach(function (li, i) { li.classList.toggle('on', i + 1 === active); li.classList.toggle('done', i + 1 <= done); }); }
+        function renderCal(extra) {
+          var rows = BASE.slice(); if (extra) rows.push(extra);
+          rows.sort(function (a, b) { return mins(a[0]) - mins(b[0]); });
+          cal.innerHTML = rows.map(function (r) { return '<div class="cal-row' + (r[2] ? ' new' : '') + '"><time>' + r[0] + '</time><span>' + r[1] + '</span>' + (r[2] ? '<em aria-label="potwierdzone">✓</em>' : '') + '</div>'; }).join('') +
+            (extra ? '' : '<div class="cal-row hint">Tu pojawi się nowa wizyta</div>');
         }
-        function step(k) { steps.forEach(function (s, j) { s.classList.toggle('on', j === k); }); }
+        function reset() {
+          tm.forEach(clearTimeout); tm = []; svc = price = hour = null;
+          $$('.tile', demo).forEach(function (t) { t.classList.remove('on'); t.removeAttribute('aria-pressed'); });
+          sendBtn.disabled = true; push.classList.remove('show'); fOut.classList.remove('on'); fBack.classList.remove('on');
+          $('[data-tick]', demo).classList.add('wait'); $('[data-k3-h]', demo).textContent = 'Rezerwacja wysłana'; $('[data-k3-p]', demo).textContent = 'Czekamy na potwierdzenie studia…';
+          renderCal(null); pick(kScr, 1); pick(tScr, 1); steps(1, 0);
+        }
         $$('[data-svc]', demo).forEach(function (b) {
+          b.addEventListener('click', function () { svc = b.getAttribute('data-svc'); price = b.getAttribute('data-price'); b.classList.add('on'); later(function () { pick(kScr, 2); }, 180); });
+        });
+        $$('[data-hour]', demo).forEach(function (b) {
           b.addEventListener('click', function () {
-            chosen = b.getAttribute('data-svc');
-            $('[data-chosen]').textContent = chosen + ' · ' + b.getAttribute('data-price');
-            setTimeout(function () { step(1); var f = $('[data-slot]', demo); if (f) f.focus({ preventScroll: true }); }, reduce ? 0 : 160);
+            hour = b.getAttribute('data-hour');
+            $$('[data-hour]', demo).forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+            sendBtn.disabled = false;
           });
         });
-        dates.addEventListener('click', function (e) {
-          var b = e.target.closest('[data-slot]'); if (!b) return;
-          $$('[data-slot]', dates).forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
-          slot = b.getAttribute('data-slot'); send.disabled = false;
+        sendBtn.addEventListener('click', function () {
+          var when = 'sob. ' + hour;
+          pick(kScr, 3); fOut.classList.add('on'); steps(2, 1);
+          $('[data-push-txt]', demo).textContent = 'Audi A4 · ' + svc + ' · ' + when;
+          $('[data-bk-svc]', demo).textContent = svc; $('[data-bk-when]', demo).textContent = when; $('[data-bk-price]', demo).textContent = price;
+          later(function () { push.classList.add('show'); pick(tScr, 2); steps(3, 2); }, 700);
         });
-        send.addEventListener('click', function () {
-          step(2);
-          $('[data-push-txt]').textContent = chosen + ' · ' + slot;
-          setTimeout(function () { push.classList.add('show'); }, reduce ? 0 : 450);
+        $('[data-confirm]', demo).addEventListener('click', function () {
+          push.classList.remove('show'); fOut.classList.remove('on'); fBack.classList.add('on');
+          renderCal([hour, 'Audi A4 · ' + svc, true]); pick(tScr, 1); steps(0, 3);
+          later(function () {
+            $('[data-tick]', demo).classList.remove('wait');
+            $('[data-k3-h]', demo).textContent = 'Termin potwierdzony ✓';
+            $('[data-k3-p]', demo).innerHTML = '<b>sob. ' + hour + '</b> · ' + svc;
+          }, 600);
         });
-        $('[data-again]').addEventListener('click', function () {
-          push.classList.remove('show'); slot = null; send.disabled = true;
-          $$('[data-slot]', dates).forEach(function (x) { x.classList.remove('on'); });
-          step(0);
-        });
+        $('[data-again]', demo).addEventListener('click', reset);
+        reset();
 
         // 4. przed / po
         var ba = $('.ba'), rng = $('input', ba), ready = $('[data-ready]'), shown = false, touched = false;
