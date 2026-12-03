@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Icon from '../components/Icon.jsx';
 import { Empty, Field, Header, Section } from '../components/ui.jsx';
 import { useData, useUI } from '../store.jsx';
-import { adminExtendStudio, adminListFeedback, adminListSales, adminListStudios, adminMarkPaid, adminSetAnnouncement, adminSetBlocked, adminSetFeedbackStatus, adminSetNotes } from '../lib/db.js';
+import { adminExtendStudio, adminListPartners, adminListReferrals, adminPartnerReport, adminListFeedback, adminListSales, adminListStudios, adminMarkPaid, adminSetAnnouncement, adminSetBlocked, adminSetFeedbackStatus, adminSetNotes } from '../lib/db.js';
 import { QUARTER_LIMIT_CENTS, defaultPriceCents, limitLevel, quarterRange, salesCsv, sumInRange } from '../lib/revenue.js';
 import { downloadBlob } from '../lib/utils.js';
 import { studioStatus } from '../lib/subscription.js';
@@ -285,6 +285,7 @@ export default function Admin() {
         <button className={tab === 'payments' ? 'on' : ''} onClick={() => setTab('payments')}>Płatności</button>
         <button className={tab === 'feedback' ? 'on' : ''} onClick={() => setTab('feedback')}>Pomysły{newFb ? ` (${newFb})` : ''}</button>
         <button className={tab === 'ann' ? 'on' : ''} onClick={() => setTab('ann')}>Ogłoszenie</button>
+        <button className={tab === 'ref' ? 'on' : ''} onClick={() => setTab('ref')}>Polecenia</button>
       </div>
 
       {tab === 'studios' && (
@@ -310,6 +311,8 @@ export default function Admin() {
           ))}
         </Section>
       )}
+
+      {tab === 'ref' && <ReferralsTab />}
 
       {tab === 'feedback' && (
         <Section title="Pomysły i uwagi od studiów">
@@ -343,5 +346,93 @@ export default function Admin() {
         </Section>
       )}
     </div>
+  );
+}
+
+// ---------- Polecenia partnerów ----------
+const MONTHS_PL = ['styczeń', 'luty', 'marzec', 'kwiecień', 'maj', 'czerwiec', 'lipiec', 'sierpień', 'wrzesień', 'październik', 'listopad', 'grudzień'];
+const REF_STATUS_CLS = { 'okres próbny': 'st-planned', płaci: 'st-ready', nieaktywne: 'st-done' };
+
+export function monthBounds(ym) {
+  const [y, m] = ym.split('-').map(Number);
+  const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return { from: `${ym}-01`, to: `${ym}-${String(last).padStart(2, '0')}`, label: `${MONTHS_PL[m - 1]} ${y}` };
+}
+
+function ReferralsTab() {
+  const ui = useUI();
+  const [partners, setPartners] = useState(null);
+  const [code, setCode] = useState(null);
+  const [list, setList] = useState([]);
+  const [month, setMonth] = useState(todayISO().slice(0, 7));
+  const [err, setErr] = useState(null);
+
+  useEffect(() => {
+    adminListPartners()
+      .then((p) => {
+        setPartners(p);
+        if (p[0]) setCode(p[0].code);
+      })
+      .catch((e) => setErr(e.message));
+  }, []);
+  useEffect(() => {
+    if (code) adminListReferrals(code).then(setList).catch((e) => setErr(e.message));
+  }, [code]);
+
+  if (err) return <Empty>{err}</Empty>;
+  if (!partners) return <div className="center-load"><div className="spinner" /></div>;
+  if (!partners.length) return <Empty>Brak partnerów.</Empty>;
+  const partner = partners.find((p) => p.code === code) || partners[0];
+
+  const downloadPdf = () =>
+    ui.run('Tworzę raport PDF…', async () => {
+      const { from, to, label } = monthBounds(month);
+      const rows = await adminPartnerReport(partner.code, from, to);
+      const { partnerReportPdf } = await import('../lib/pdf.js');
+      const file = await partnerReportPdf({ partner, monthLabel: label, rows });
+      ui.showFile(file);
+    });
+
+  return (
+    <>
+      <div className="chips wrap">
+        {partners.map((p) => (
+          <button key={p.code} className={p.code === partner.code ? 'on' : ''} onClick={() => setCode(p.code)}>{p.name}</button>
+        ))}
+      </div>
+      <div className="card">
+        <div className="row between">
+          <div style={{ minWidth: 0 }}>
+            <div className="h3">{partner.name}</div>
+            <div className="small muted">kod {partner.code} · prowizja {String(Number(partner.commission_pct)).replace('.', ',')}% · link: detaildesk.pl/?ref={partner.code}</div>
+          </div>
+        </div>
+        <div className="admin-stats small">
+          <span><b>{partner.studios}</b> poleconych</span>
+          <span><b>{partner.paying}</b> płaci</span>
+          <span>wpłaty łącznie: <b>{zl(partner.paid_cents)}</b></span>
+        </div>
+        <div className="grid2 keep-2" style={{ marginTop: 10, alignItems: 'end' }}>
+          <Field label="Miesiąc raportu">
+            <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} />
+          </Field>
+          <button className="btn primary" onClick={downloadPdf} disabled={!month}>
+            <Icon name="download" /> Pobierz raport PDF
+          </button>
+        </div>
+      </div>
+      <Section title={`Polecone studia · ${list.length}`}>
+        {list.length === 0 && <Empty>Żadne studio nie zarejestrowało się jeszcze z tym kodem.</Empty>}
+        {list.map((r) => (
+          <div key={r.studio_id} className="card list-item">
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div className="h3 ellipsis">{r.studio_name}</div>
+              <div className="small muted">rejestracja {fmtDate(toISO(new Date(r.registered_at)))} · wpłaty {zl(r.paid_cents)}</div>
+            </div>
+            <span className={`pill ${REF_STATUS_CLS[r.status] || ''}`}>{r.status}</span>
+          </div>
+        ))}
+      </Section>
+    </>
   );
 }

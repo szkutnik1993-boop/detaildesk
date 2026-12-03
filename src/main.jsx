@@ -12,8 +12,16 @@ import { DataProvider, UIProvider } from './store.jsx';
 import Login from './screens/Login.jsx';
 import InstallGuide from './screens/InstallGuide.jsx';
 import { useRoute } from './router.js';
+import { captureRef } from './lib/referral.js';
 
 registerSW({ immediate: true });
+
+// kod polecający partnera z linku (…?ref=KOD) – zapamiętany na 30 dni do rejestracji studia
+try {
+  captureRef(window.location.search, window.localStorage);
+} catch {
+  /* brak pamięci przeglądarki */
+}
 
 // natywny monit instalacji (Android: Chrome, Samsung Internet; komputer: Chrome, Edge) – pokazujemy własny przycisk
 window.addEventListener('beforeinstallprompt', (e) => {

@@ -12,6 +12,7 @@ import { STATUSES } from '../_shared/status.js';
 import { formatMoney, servicesLabel } from '../_shared/pricing.js';
 import { safeSlug, trialEnd } from '../_shared/subscription.js';
 import { TERMS_VERSION } from '../_shared/legal.js';
+import { normRef } from '../_shared/referral.js';
 
 const TOKEN_RE = /^[a-f0-9]{48}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -169,10 +170,18 @@ async function handleRegister(req, db) {
   if (name.length < 2) errors.studioName = 'Podaj nazwę studia.';
   if (!EMAIL_RE.test(email)) errors.email = 'Podaj poprawny e-mail.';
   if (web === null) errors.web = 'Podaj poprawny adres strony, np. mojestudio.pl (albo zostaw puste).';
+  // kod polecający partnera (opcjonalny)
+  const refRaw = String(b.referralCode ?? '').trim();
+  const ref = refRaw ? normRef(refRaw) : null;
+  if (refRaw && !ref) errors.referralCode = 'Nieprawidłowy kod polecający – sprawdź go albo zostaw pole puste.';
   // akceptacja Regulaminu (z Umową powierzenia) i Polityki prywatności – wymagana, w aktualnej wersji
   if (b.consent !== true) errors.consent = 'Zaakceptuj Regulamin (w tym Umowę powierzenia) i Politykę prywatności.';
   else if (b.termsVersion !== TERMS_VERSION) errors.consent = 'Dokumenty zostały zaktualizowane – odśwież stronę i zaakceptuj aktualną wersję.';
   if (Object.keys(errors).length) return json({ ok: false, errors }, 400);
+  if (ref) {
+    const { data: partner } = await db.from('partners').select('code').eq('code', ref).eq('active', true).maybeSingle();
+    if (!partner) return json({ ok: false, errors: { referralCode: 'Nie znamy takiego kodu polecającego – sprawdź go albo zostaw pole puste.' } }, 400);
+  }
 
   const rl = await rateLimited(db, req, 3); // max 3 nowe studia / godzinę z jednego IP
   if (rl.limited) return json({ ok: false, error: 'Zbyt wiele prób. Spróbuj za godzinę.' }, 429);
@@ -196,6 +205,7 @@ async function handleRegister(req, db) {
       .insert({
         slug, name, email_from_name: name, contact_email: email, phone: phone || null, plan: 'trial', active_until: trialEnd().toISOString(),
         terms_accepted_at: new Date().toISOString(), terms_version: TERMS_VERSION,
+        referral_code: ref || null,
       })
       .select()
       .single();

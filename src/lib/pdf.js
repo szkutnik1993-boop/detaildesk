@@ -224,3 +224,75 @@ export async function protocolPdf(protocol, car, settings, photos, services = []
   const blob = await toBlob(doc);
   return { blob, filename: `protokol-${nr}.pdf`, title: `Protokół przyjęcia – ${carLabel(car)}` };
 }
+
+// ---------- raport poleceń dla partnera (platforma DetailDesk; bez danych klientów studiów) ----------
+const PLATFORM_SETTINGS = { studio: { name: 'Detail Desk', web: 'detaildesk.pl', email: 'arccardetailing@gmail.com', signature: 'DetailDesk', logo: null } };
+const zlGr = (cents) => {
+  const c = Math.round(Number(cents) || 0);
+  const zl = String(Math.floor(c / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  return `${zl},${String(c % 100).padStart(2, '0')} zł`;
+};
+
+export async function partnerReportPdf({ partner, monthLabel, rows }) {
+  const doc = base(PLATFORM_SETTINGS);
+  const pct = Number(partner.commission_pct);
+  const pctLabel = `${String(pct).replace('.', ',')}%`;
+  const registered = rows.filter((r) => r.registered_at).length;
+  const paying = rows.filter((r) => r.status === 'płaci').length;
+  const paid = rows.reduce((a, r) => a + Number(r.paid_cents), 0);
+  const commission = rows.reduce((a, r) => a + Number(r.commission_cents), 0);
+  const title = `Raport poleceń – ${partner.name} – ${monthLabel}`;
+  doc.info = { title };
+  doc.content = [
+    header(PLATFORM_SETTINGS, 'RAPORT POLECEŃ', `${partner.name}  ·  ${monthLabel}`),
+    { text: title, fontSize: 15, bold: true, color: DARK, margin: [0, 0, 0, 4] },
+    { text: `Kod polecający: ${partner.code}  ·  prowizja ${pctLabel} od wpłat abonamentowych`, fontSize: 9, color: GREY, margin: [0, 0, 0, 14] },
+    rows.length
+      ? {
+          table: {
+            headerRows: 1,
+            widths: ['*', 70, 62, 72, 72],
+            body: [
+              ['NAZWA STUDIA', 'DATA REJESTRACJI', 'STATUS', 'WPŁATY W MIESIĄCU', `PROWIZJA ${pctLabel}`].map((t, i) => ({ text: t, style: 'label', alignment: i >= 3 ? 'right' : 'left' })),
+              ...rows.map((r) => [
+                { text: r.studio_name, bold: true },
+                { text: r.registered_at ? fmtDate(r.registered_at.slice(0, 10)) : '—' },
+                { text: r.status },
+                { text: zlGr(r.paid_cents), alignment: 'right' },
+                { text: zlGr(r.commission_cents), alignment: 'right', bold: Number(r.commission_cents) > 0 },
+              ]),
+            ],
+          },
+          layout: { hLineWidth: (i) => (i === 0 ? 0 : 0.5), vLineWidth: () => 0, hLineColor: () => '#E2E3E5', paddingTop: () => 6, paddingBottom: () => 6 },
+        }
+      : { text: 'Brak poleconych studiów w tym okresie.', color: GREY, margin: [0, 6, 0, 0] },
+    { text: 'Podsumowanie', style: 'h' },
+    {
+      table: {
+        widths: ['*', 'auto'],
+        body: [
+          ['Zarejestrowane studia (z polecenia)', String(registered)],
+          ['Studia płacące abonament', String(paying)],
+          ['Suma wpłat w miesiącu', zlGr(paid)],
+        ].map(([k, v]) => [{ text: k, color: '#3A3D42' }, { text: v, alignment: 'right', bold: true }]),
+      },
+      layout: { hLineWidth: () => 0.5, vLineWidth: () => 0, hLineColor: () => '#E2E3E5', paddingTop: () => 6, paddingBottom: () => 6 },
+    },
+    {
+      table: {
+        widths: ['*', 'auto'],
+        body: [[
+          { text: 'PROWIZJA DO WYPŁATY', color: '#F2F2F0', bold: true, characterSpacing: 1, margin: [10, 9, 0, 9] },
+          { text: zlGr(commission), color: GOLD, bold: true, fontSize: 16, alignment: 'right', margin: [0, 5, 10, 5] },
+        ]],
+      },
+      layout: { fillColor: () => DARK, hLineWidth: () => 0, vLineWidth: () => 0 },
+      margin: [0, 10, 0, 0],
+    },
+    { text: 'Prowizja wypłacana po otrzymaniu faktury od partnera.', bold: true, margin: [0, 18, 0, 4], color: DARK },
+    { text: `Raport zawiera wyłącznie dane studiów (nazwa, data rejestracji, status abonamentu, wpłaty) – bez danych klientów studiów. Wygenerowano: ${fmtDateTime(new Date().toISOString())}.`, fontSize: 8, color: GREY },
+  ];
+  const blob = await toBlob(doc);
+  const slug = partner.code.toLowerCase();
+  return { blob, filename: `raport-polecen-${slug}-${monthLabel.replace(/\s+/g, '-')}.pdf`, title };
+}

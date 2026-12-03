@@ -51,7 +51,7 @@ try {
   // ---------- 1. rejestracja nowego studia ----------
   const reg = await j(await fetch(`${F}/public?action=register`, {
     method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ studioName: `Test Studio ${ts}`, email: bEmail, phone: '500600700', web: 'https://www.Test-Studio.pl/', consent: true, termsVersion: TERMS_VERSION }),
+    body: JSON.stringify({ studioName: `Test Studio ${ts}`, email: bEmail, phone: '500600700', web: 'https://www.Test-Studio.pl/', referralCode: 'kfdetailing', consent: true, termsVersion: TERMS_VERSION }),
   }));
   ok(reg.status === 200 && reg.body.slug, 'rejestracja nowego studia', reg.body?.slug || JSON.stringify(reg.body));
   const slug = reg.body.slug;
@@ -64,6 +64,20 @@ try {
 
   const B = await sessionFor(bEmail);
   const A = await sessionFor(E.OWNER_EMAIL); // ARC Detailing + administrator platformy
+
+  // polecenia: kod z rejestracji, widoczny tylko dla administratora
+  const badRef = await regNo({ consent: true, termsVersion: TERMS_VERSION, referralCode: 'NIEMA-TAKIEGO' });
+  ok(badRef.status === 400 && !!badRef.body.errors?.referralCode, 'nieznany kod polecający odrzucony');
+  const refRow = (await sql(`select referral_code from studios where slug = '${slug}'`))[0];
+  ok(refRow.referral_code === 'KFDETAILING', 'kod polecający zapisany w studios.referral_code (KFDETAILING)');
+  ok(!!(await B.c.from('studios').select('referral_code')).error, 'RLS: studio nie odczyta swojego kodu polecającego');
+  ok(((await B.c.from('partners').select('*')).data || []).length === 0, 'RLS: studio nie widzi partnerów');
+  ok(!!(await B.c.rpc('admin_list_partners')).error && !!(await B.c.rpc('admin_list_referrals', { p_partner: 'KFDETAILING' })).error, 'studio nie ma dostępu do poleceń');
+  const partnersA = (await A.c.rpc('admin_list_partners')).data || [];
+  ok(partnersA.some((p) => p.code === 'KFDETAILING' && p.name === 'KF Detailing Store' && Number(p.commission_pct) === 20), 'partner KF Detailing Store, prowizja 20%');
+  const refsA = (await A.c.rpc('admin_list_referrals', { p_partner: 'KFDETAILING' })).data || [];
+  const myRef = refsA.find((r) => r.slug === slug);
+  ok(myRef && myRef.status === 'okres próbny' && Object.keys(myRef).every((k) => ['studio_id', 'studio_name', 'slug', 'registered_at', 'status', 'paid_cents'].includes(k)), 'polecenia: studio, data, status (bez danych klientów)');
   const stB = (await B.c.rpc('my_studio')).data;
   studioB = stB.id;
   userB = (await B.c.auth.getUser()).data.user.id;
@@ -217,6 +231,12 @@ try {
   ok(!!(await B.c.rpc('admin_mark_paid', { p_studio: studioB, p_amount_cents: 100 })).error, 'studio nie oznaczy się jako opłacone');
   ok(!!(await B.c.rpc('admin_list_sales')).error, 'studio nie pobierze ewidencji sprzedaży');
   ok(!!(await A.c.rpc('admin_mark_paid', { p_studio: studioB, p_amount_cents: 0 })).error, 'wpłata 0 zł odrzucona');
+  const payMonth = mine.paid_on.slice(0, 7);
+  const lastDay = new Date(Date.UTC(+payMonth.slice(0, 4), +payMonth.slice(5, 7), 0)).getUTCDate();
+  const rep1 = (await A.c.rpc('admin_partner_report', { p_partner: 'KFDETAILING', p_from: `${payMonth}-01`, p_to: `${payMonth}-${lastDay}` })).data || [];
+  const r1 = rep1.find((r) => r.studio_name === `Test Studio ${ts}`);
+  ok(r1 && Number(r1.paid_cents) === 2900 && Number(r1.commission_cents) === 580, 'raport partnera: wpłata 29 zł → prowizja 20% = 5,80 zł');
+  ok(!!(await B.c.rpc('admin_partner_report', { p_partner: 'KFDETAILING', p_from: '2026-01-01', p_to: '2026-12-31' })).error, 'studio nie pobierze raportu partnera');
   ok(!!(await A.c.rpc('admin_extend_studio', { p_studio: studioB, p_months: 5 })).error, 'inne okresy niż 1/12 mies. odrzucone');
 
   // ---------- 7. notatki, blokada, ogłoszenie ----------
@@ -254,6 +274,10 @@ try {
   ok(Object.values(remaining).every((v) => v === 0), 'usunięto: studio, konto właściciela, auta, zlecenia, ustawienia i pliki', JSON.stringify(remaining));
   const kept = await sql(`select studio_id, studio_name from payments where invoice_number = 'FV TEST ${ts}'`);
   ok(kept.length === 1 && kept[0].studio_id === null && kept[0].studio_name === `Test Studio ${ts}`, 'wpłata zostaje w ewidencji (z nazwą studia)');
+  const pm = (await sql(`select to_char(paid_on, 'YYYY-MM') m from payments where invoice_number = 'FV TEST ${ts}'`))[0].m;
+  const ld = new Date(Date.UTC(+pm.slice(0, 4), +pm.slice(5, 7), 0)).getUTCDate();
+  const rep2 = (await A.c.rpc('admin_partner_report', { p_partner: 'KFDETAILING', p_from: `${pm}-01`, p_to: `${pm}-${ld}` })).data || [];
+  ok(rep2.some((r) => r.studio_name === `Test Studio ${ts}` && r.status === 'usunięte' && Number(r.commission_cents) === 580), 'prowizja zostaje w raporcie po usunięciu studia');
   await sql(`delete from payments where invoice_number = 'FV TEST ${ts}'`); // to była wpłata testowa
   studioB = null;
   userB = null;

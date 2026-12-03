@@ -115,5 +115,22 @@
         <span><a href="https://app.detaildesk.pl/">Logowanie dla studiów</a> · <a href="/regulamin/">Regulamin</a> · <a href="/prywatnosc/">Polityka prywatności</a> · <a href="mailto:arccardetailing@gmail.com">Kontakt</a></span>
       </footer>
     </div>
+    <script>
+      // Kod polecający partnera: detaildesk.pl/?ref=KOD → zapamiętany na 30 dni i przekazywany do rejestracji (app.detaildesk.pl)
+      (function () {
+        var KEY = 'dd-ref', RE = /^[A-Z0-9_-]{2,32}$/, code = null;
+        try {
+          var fromUrl = (new URLSearchParams(location.search).get('ref') || '').trim().toUpperCase();
+          if (RE.test(fromUrl)) localStorage.setItem(KEY, JSON.stringify({ code: fromUrl, exp: Date.now() + 30 * 86400000 }));
+          var v = JSON.parse(localStorage.getItem(KEY) || 'null');
+          if (v && v.exp > Date.now() && RE.test(v.code)) code = v.code;
+          else if (v) localStorage.removeItem(KEY);
+        } catch (e) {}
+        if (!code) return;
+        document.querySelectorAll('a[href^="https://app.detaildesk.pl/rejestracja/"]').forEach(function (a) {
+          a.href = 'https://app.detaildesk.pl/rejestracja/?ref=' + encodeURIComponent(code);
+        });
+      })();
+    </script>
   </body>
 </html>

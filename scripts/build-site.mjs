@@ -13,7 +13,8 @@ for (const p of ['assets', 'umow', 'zlecenie', 'prywatnosc', 'regulamin']) cpSyn
 for (const f of ['favicon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png']) if (existsSync(`dist/${f}`)) copyFileSync(`dist/${f}`, `${OUT}/${f}`);
 copyFileSync('site/index.html', `${OUT}/index.html`);
 copyFileSync(`${OUT}/umow/index.html`, `${OUT}/404.html`); // detaildesk.pl/<slug> → formularz rezerwacji
-writeFileSync(`${OUT}/rejestracja.html`, '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=https://app.detaildesk.pl/rejestracja/"><a href="https://app.detaildesk.pl/rejestracja/">Załóż konto studia</a>');
+// przekierowanie do rejestracji z zachowaniem kodu polecającego (?ref= z adresu albo zapamiętany na tej stronie)
+writeFileSync(`${OUT}/rejestracja.html`, `<!doctype html><meta charset="utf-8"><script>var q=location.search;try{if(!/[?&]ref=/.test(q)){var v=JSON.parse(localStorage.getItem('dd-ref')||'null');if(v&&v.exp>Date.now())q='?ref='+encodeURIComponent(v.code)}}catch(e){}location.replace('https://app.detaildesk.pl/rejestracja/'+q)</script><a href="https://app.detaildesk.pl/rejestracja/">Załóż konto studia</a>`);
 mkdirSync(`${OUT}/rejestracja`);
 copyFileSync(`${OUT}/rejestracja.html`, `${OUT}/rejestracja/index.html`);
 writeFileSync(`${OUT}/CNAME`, 'detaildesk.pl\n');

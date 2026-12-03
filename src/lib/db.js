@@ -185,3 +185,20 @@ export async function adminMarkPaid(studioId, amountCents, invoice, paidOn) {
   check(error);
   return data;
 }
+
+// --- polecenia partnerów (tylko administrator) ---
+export async function adminListPartners() {
+  const { data, error } = await supabase.rpc('admin_list_partners');
+  check(error);
+  return data;
+}
+export async function adminListReferrals(partnerCode) {
+  const { data, error } = await supabase.rpc('admin_list_referrals', { p_partner: partnerCode });
+  check(error);
+  return data;
+}
+export async function adminPartnerReport(partnerCode, from, to) {
+  const { data, error } = await supabase.rpc('admin_partner_report', { p_partner: partnerCode, p_from: from, p_to: to });
+  check(error);
+  return data;
+}

@@ -29,6 +29,7 @@ Korzystamy z zaufanych dostawców, którzy przetwarzają dane w naszym imieniu:
 - **GitHub Pages** – hosting strony internetowej,
 - **OVH** – domena i DNS,
 - dostawcy powiadomień push w przeglądarkach (Apple, Google, Mozilla, Microsoft) – tylko gdy włączysz powiadomienia,
+- partner, który polecił studio – nazwa studia i status abonamentu, w celu rozliczenia prowizji,
 - biuro rachunkowe, jeśli z niego korzystamy, oraz organy państwowe, gdy wymagają tego przepisy (np. KSeF).
 
 Część dostawców ma siedzibę w USA. Przekazanie danych odbywa się na podstawie decyzji Komisji Europejskiej (EU-US Data Privacy Framework) lub standardowych klauzul umownych.

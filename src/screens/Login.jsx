@@ -5,6 +5,7 @@ import { publicPost, supabase } from '../lib/supabase.js';
 import { normWeb } from '../lib/booking.js';
 import { SITE_URL } from '../config.js';
 import { LEGAL_PATHS, TERMS_VERSION } from '../lib/legal.js';
+import { storedRef } from '../lib/referral.js';
 
 const KEY = 'dd-login-email';
 const read = () => {
@@ -46,7 +47,16 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
   const [mode, setMode] = useState(() => (window.location.hash.includes('rejestracja') ? 'register' : 'login')); // login | register
-  const [reg, setReg] = useState({ studioName: '', phone: '', web: '', consent: false, website: '' });
+  // kod polecający: wypełnia się sam, jeśli przyszedł z linku partnera (zapamiętany 30 dni)
+  const [reg, setReg] = useState(() => {
+    let referralCode = '';
+    try {
+      referralCode = storedRef(window.localStorage) || '';
+    } catch {
+      /* brak pamięci */
+    }
+    return { studioName: '', phone: '', web: '', referralCode, consent: false, website: '' };
+  });
   const [regErr, setRegErr] = useState({});
 
   const send = async (e) => {
@@ -139,6 +149,16 @@ export default function Login() {
               onBlur={() => setReg((r) => ({ ...r, web: normWeb(r.web) ?? r.web }))}
             />
             {regErr.web && <span className="warn small">{regErr.web}</span>}
+          </Field>
+          <Field label="Kod polecający (opcjonalnie)">
+            <input
+              autoCapitalize="characters"
+              autoCorrect="off"
+              placeholder="np. od partnera DetailDesk"
+              value={reg.referralCode}
+              onChange={(e) => setReg({ ...reg, referralCode: e.target.value.toUpperCase() })}
+            />
+            {regErr.referralCode && <span className="warn small">{regErr.referralCode}</span>}
           </Field>
           <input className="hp" tabIndex={-1} autoComplete="off" value={reg.website} onChange={(e) => setReg({ ...reg, website: e.target.value })} aria-hidden="true" />
           {/* akceptacja dokumentów – na dole formularza, tuż nad przyciskiem; domyślnie niezaznaczona i wymagana */}
