@@ -56,12 +56,18 @@ export function applyTransition(job, to, opts = {}) {
     Object.assign(next, paymentPatch(opts, at));
     notify = 'ready';
   }
-  if (to === 'odebrane') {
-    Object.assign(next, { handedOverAt: at });
-    notify = 'thanks'; // podziękowanie + opinia w Google + „Umów kolejną wizytę”
-  }
+  // podziękowanie z prośbą o opinię wysyła cron dzień po odbiorze (dueThanks)
+  if (to === 'odebrane') Object.assign(next, { handedOverAt: at });
   if (to === 'anulowane') next.cancelledAt = at;
   return { job: next, notify };
+}
+
+// czy wysłać podziękowanie (opinia w Google, „Umów kolejną wizytę”): dzień po odbiorze – okno 20–72 h, raz na zlecenie
+export function dueThanks(job, now = new Date()) {
+  if (!job || job.status !== 'odebrane' || !job.handedOverAt) return false;
+  if ((job.emails || []).some((e) => e.type === 'thanks' && e.id)) return false;
+  const hours = (now.getTime() - new Date(job.handedOverAt).getTime()) / 3600000;
+  return hours >= 20 && hours <= 72;
 }
 
 // statusy, w których auto jest „w studiu”

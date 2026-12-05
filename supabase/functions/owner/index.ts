@@ -137,7 +137,7 @@ Deno.serve(async (req) => {
         attachments = [{ filename: 'wizyta.ics', content: b64(ics), content_type: 'text/calendar' }];
       } else if (body.type === 'ready') {
         if (job.status !== 'gotowe' || !job.finalPrice) return json({ ok: false, error: 'Zlecenie nie jest oznaczone jako gotowe' }, 400);
-        mail = clientReady({ job, carLabel: label, studio: info, ...links });
+        mail = clientReady({ job, carLabel: label, studio: info, ...links, reviewUrl: settings.studio.googleReviewUrl });
       } else if (body.type === 'thanks') {
         if (job.status !== 'odebrane') return json({ ok: false, error: 'Zlecenie nie jest oznaczone jako odebrane' }, 400);
         // podziękowanie wysyłamy raz na zlecenie

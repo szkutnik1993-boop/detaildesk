@@ -227,7 +227,7 @@ export default function Settings() {
             <Field label="Strona www">
               <input value={s.studio.web} onChange={(e) => upd((n) => (n.studio.web = e.target.value))} />
             </Field>
-            <Field label="Link do opinii w Google" hint="Wysyłamy go klientowi w e-mailu z podziękowaniem po odebraniu auta. Bez linku e-mail zaprasza tylko na kolejną wizytę.">
+            <Field label="Link do opinii w Google" hint="Trafia do klienta w e-mailu „Auto gotowe” i w podziękowaniu wysyłanym dzień po odbiorze. Bez linku podziękowanie zaprasza tylko na kolejną wizytę.">
               <input type="url" inputMode="url" value={s.studio.googleReviewUrl || ''} onChange={(e) => upd((n) => (n.studio.googleReviewUrl = e.target.value.trim()))} placeholder="np. https://g.page/r/…/review" />
             </Field>
             <Field label="Pełna nazwa firmy (RODO)">

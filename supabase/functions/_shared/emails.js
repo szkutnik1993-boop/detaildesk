@@ -114,7 +114,8 @@ export function clientProtocol({ job, carLabel, studio, jobLink, plate }) {
   return { subject, html };
 }
 
-export function clientReady({ job, carLabel, studio, jobLink }) {
+export function clientReady({ job, carLabel, studio, jobLink, reviewUrl }) {
+  const review = safeReviewUrl(reviewUrl);
   const subject = `Zapraszamy po odbiór – ${carLabel} jest gotowe`;
   const html = layout(
     studio,
@@ -126,6 +127,7 @@ export function clientReady({ job, carLabel, studio, jobLink }) {
       ...(studio.address ? [['Adres', h(studio.address)]] : []),
     ])}
     ${button(jobLink, 'Zobacz zdjęcia z realizacji')}
+    ${review ? `<p style="margin:16px 0 4px">Jeśli efekt Ci się spodoba, będziemy wdzięczni za opinię w Google – to bardzo pomaga małemu studiu.</p>${button(review, '★ Wystaw opinię w Google', false)}` : ''}
     <p>Dziękuję za zaufanie!<br><b>${h(studio.signature)}</b> – ${h(studio.name)}</p>`
   );
   return { subject, html };
