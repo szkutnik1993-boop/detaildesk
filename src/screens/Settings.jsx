@@ -11,6 +11,7 @@ import { ExtendNote } from './Onboarding.jsx';
 import { go } from '../router.js';
 import { daysBetween, fmtDateTime, todayISO } from '../lib/dates.js';
 import { fileToDataURL, parseNum } from '../lib/utils.js';
+import { calcQuote } from '../lib/pricing.js';
 import { currentSubscription, disablePush, enablePush, isStandalone } from '../lib/push.js';
 import { ownerCall } from '../lib/supabase.js';
 
@@ -281,6 +282,22 @@ export default function Settings() {
                 </button>
               </div>
               <input className="svc-desc" value={x.description || ''} placeholder="Opis dla klienta (opcjonalnie), np. ręczne, 2 wiadra, felgi" aria-label={`Opis: ${x.name}`} onChange={(e) => upd((n) => (n.services[i].description = e.target.value))} />
+              <div className="size-prices">
+                <span className="muted small">Cena wg wielkości auta (puste = cena × mnożnik):</span>
+                {s.sizes.map((z) => (
+                  <label key={z.id} className="check-row sm">
+                    {z.name}
+                    <input
+                      className="price"
+                      inputMode="decimal"
+                      placeholder={String(calcQuote({ serviceIds: [x.id], sizeId: z.id }, { ...s, services: [{ ...x, sizePrices: null, price: parseNum(x.price) }] }).items[0]?.price ?? '')}
+                      value={x.sizePrices?.[z.id] ?? ''}
+                      aria-label={`Cena dla: ${z.name} – ${x.name}`}
+                      onChange={(e) => upd((n) => (n.services[i].sizePrices = { ...(n.services[i].sizePrices || {}), [z.id]: e.target.value }))}
+                    />
+                  </label>
+                ))}
+              </div>
               <div className="row gap small wrap" style={{ alignItems: 'center' }}>
                 <label className="check-row sm">
                   <input type="checkbox" checked={!!x.correction} onChange={(e) => upd((n) => (n.services[i].correction = e.target.checked))} /> liczyć stan lakieru

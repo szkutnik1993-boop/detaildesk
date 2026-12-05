@@ -13,6 +13,12 @@ export function findMult(list, id) {
   return Number.isFinite(m) && m > 0 ? m : 1;
 }
 
+// Cena stała dla danej wielkości auta (ustawiona w cenniku) – ma pierwszeństwo przed mnożnikiem wielkości
+export function fixedSizePrice(service, sizeId) {
+  const v = Number(service?.sizePrices?.[sizeId]);
+  return Number.isFinite(v) && v > 0 ? v : null;
+}
+
 export function calcQuote({ serviceIds = [], sizeId, paintId } = {}, settings) {
   const sizeMult = findMult(settings.sizes, sizeId);
   const paintMult = findMult(settings.paints, paintId);
@@ -22,7 +28,8 @@ export function calcQuote({ serviceIds = [], sizeId, paintId } = {}, settings) {
     .map((s) => {
       const base = Number(s.price) || 0;
       const usesPaint = !!s.correction;
-      const raw = base * sizeMult * (usesPaint ? paintMult : 1);
+      const fixed = fixedSizePrice(s, sizeId);
+      const raw = (fixed ?? base * sizeMult) * (usesPaint ? paintMult : 1);
       return {
         id: s.id,
         name: s.name,
@@ -30,6 +37,7 @@ export function calcQuote({ serviceIds = [], sizeId, paintId } = {}, settings) {
         price: roundTo(raw, step),
         usesPaint,
         coating: !!s.coating,
+        fixed: fixed !== null,
       };
     });
   const total = items.reduce((sum, i) => sum + i.price, 0);

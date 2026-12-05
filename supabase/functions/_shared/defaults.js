@@ -82,6 +82,14 @@ export function normalizeService(s, coatingMonths) {
   if (out.reminderMonths === undefined) out.reminderMonths = s.coating ? Number(coatingMonths) || 6 : null;
   const m = Number(out.reminderMonths);
   out.reminderMonths = Number.isFinite(m) && m > 0 ? Math.round(m) : null;
+  // ceny wg wielkości auta: tylko dodatnie liczby, puste pole = cena z mnożnika
+  const sp = {};
+  for (const [k, v] of Object.entries(s.sizePrices && typeof s.sizePrices === 'object' ? s.sizePrices : {})) {
+    const n = Number(String(v ?? '').replace(',', '.').replace(/\s/g, ''));
+    if (String(v ?? '').trim() !== '' && Number.isFinite(n) && n > 0) sp[k] = n;
+  }
+  if (Object.keys(sp).length) out.sizePrices = sp;
+  else delete out.sizePrices;
   return out;
 }
 
@@ -99,7 +107,7 @@ export function publicConfig(s) {
   const { name, signature, phone, email, web, address, company, nip } = s.studio;
   return {
     studio: { name, signature, phone, email, web, address, company, nip },
-    services: s.services.filter((x) => !x.hidden).map(({ id, name, description, price, correction }) => ({ id, name, description: description || '', price, correction })),
+    services: s.services.filter((x) => !x.hidden).map(({ id, name, description, price, correction, sizePrices }) => ({ id, name, description: description || '', price, correction, ...(sizePrices ? { sizePrices } : {}) })),
     sizes: s.sizes,
     paints: s.paints,
     rounding: s.rounding,
