@@ -14,6 +14,7 @@ import { safeSlug, trialEnd } from '../_shared/subscription.js';
 import { TERMS_VERSION } from '../_shared/legal.js';
 import { normRef } from '../_shared/referral.js';
 import { foundersStatus } from '../_shared/founders.js';
+import { pickupLabel } from '../_shared/pickup.js';
 
 const TOKEN_RE = /^[a-f0-9]{48}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -86,6 +87,7 @@ async function handleRequest(req, url, db) {
     services: v.calc.items.map((i) => ({ serviceId: i.id, name: i.name, price: i.price, coating: i.coating })),
     price: v.calc.total, estimate: v.calc.total, sizeId: c.sizeId, paintId: v.calc.needsPaint ? c.paintId : null,
     note: c.note, notes: c.note, chemicals: '', photosBefore: [], photosAfter: [],
+    pickup: c.pickup || null,
     consent: { at: now, text: CONSENT_TEXT },
     timeline: [{ type: 'status', status: 'zapytanie', at: now }],
     createdAt: now, updatedAt: now,
@@ -97,7 +99,7 @@ async function handleRequest(req, url, db) {
   const label = carLabel(carRow.data);
   const appLink = `${appBase()}#/job/${jobRow.id}`;
   const results = await Promise.allSettled([
-    sendPushAll(db, studio.id, { title: `Nowe zapytanie: ${c.name}`, body: `${label} · ${servicesLabel(v.calc.items)} · ok. ${formatMoney(v.calc.total)} zł`, url: appLink, tag: `job-${jobRow.id}` }),
+    sendPushAll(db, studio.id, { title: `Nowe zapytanie: ${c.name}`, body: `${label} · ${servicesLabel(v.calc.items)} · ok. ${formatMoney(v.calc.total)} zł${c.pickup ? ` · 🚗 ${pickupLabel(c.pickup)}` : ''}`, url: appLink, tag: `job-${jobRow.id}` }),
     sendEmail({ to: studio.contact_email, fromName: 'DetailDesk', ...ownerNewRequest({ job, carLabel: label, studio: studioInfo(studio, settings), appLink }) }),
   ]);
   results.forEach((r) => r.status === 'rejected' && console.error('notify owner:', r.reason));

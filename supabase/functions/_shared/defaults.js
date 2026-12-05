@@ -1,3 +1,4 @@
+import { publicPickup } from './pickup.js';
 // Domyślne ustawienia aplikacji – wszystko można zmienić w Ustawieniach.
 export const DEFAULT_SETTINGS = {
   studio: {
@@ -37,6 +38,7 @@ export const DEFAULT_SETTINGS = {
     { id: 'bad', name: 'Zły', mult: 1.25 },
   ],
   rounding: 10,
+  pickup: { enabled: false, price: '', area: '', description: '' }, // odbiór i dostawa auta (opcjonalna usługa studia)
   reminders: {
     coatingMonths: 6,
     quoteFollowupDays: 5,
@@ -64,6 +66,7 @@ export function mergeSettings(saved) {
     ...d,
     ...saved,
     studio: { ...d.studio, ...(saved.studio || {}) },
+    pickup: { ...d.pickup, ...(saved.pickup || {}) },
     reminders: { ...d.reminders, ...(saved.reminders || {}) },
     templates: { ...d.templates, ...(saved.templates || {}) },
     services: (Array.isArray(saved.services) ? saved.services : d.services).map((s) => normalizeService(s, saved.reminders?.coatingMonths)),
@@ -100,6 +103,7 @@ export function publicConfig(s) {
     sizes: s.sizes,
     paints: s.paints,
     rounding: s.rounding,
+    pickup: publicPickup(s.pickup),
   };
 }
 

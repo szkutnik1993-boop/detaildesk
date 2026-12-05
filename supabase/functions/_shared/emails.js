@@ -1,9 +1,11 @@
 // Szablony e-maili (HTML z inline CSS – działa w Gmailu, Apple Mail, Outlooku)
 import { formatMoney } from './pricing.js';
 import { fmtTermPL } from './ics.js';
+import { pickupLabel, mapsLink } from './pickup.js';
 
 const GOLD = '#C9A45C';
 const h = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const pickupRow = (job) => (job.pickup && pickupLabel(job.pickup) ? [['🚗 ' + pickupLabel(job.pickup), `<a href="${h(mapsLink(job.pickup.address))}">${h(job.pickup.address)}</a>`]] : []);
 
 function layout(studio, body) {
   const words = (studio.name || 'ARC Detailing').split(' ');
@@ -43,6 +45,7 @@ export function ownerNewRequest({ job, carLabel, studio, appLink }) {
       ['Auto', h(carLabel)],
       ['Wycena orientacyjna', `${formatMoney(job.price)} zł`],
       ['Proponowane terminy', slots || '—'],
+      ...pickupRow(job),
     ])}
     <b>Usługi:</b>${servicesList(job)}
     ${job.note ? `<p><b>Uwagi klienta:</b><br>${h(job.note)}</p>` : ''}
@@ -63,6 +66,7 @@ export function clientConfirmed({ job, carLabel, studio, jobLink, icsLink }) {
       ['Auto', h(carLabel)],
       ['Cena orientacyjna', `ok. ${formatMoney(job.price)} zł`],
       ...(studio.address ? [['Adres', h(studio.address)]] : []),
+      ...pickupRow(job),
     ])}
     <b>Zakres usług:</b>${servicesList(job)}
     <p style="color:#6B6F76;font-size:13px">Cenę potwierdzę po oględzinach auta.</p>

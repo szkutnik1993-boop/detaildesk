@@ -5,6 +5,7 @@ import { useData, usePhoto, useUI } from '../store.jsx';
 import { carLabel } from '../lib/reminders.js';
 import { formatMoney } from '../lib/pricing.js';
 import { STATUSES } from '../lib/status.js';
+import { pickupLabel } from '../lib/pickup.js';
 
 export function Header({ title, sub, backTo, right }) {
   return (
@@ -95,6 +96,9 @@ export function JobCard({ job, car, children, showDate }) {
           </div>
           <StatusPill status={job.status} />
         </div>
+        {job.pickup && pickupLabel(job.pickup) && (
+          <div className="small pickup-line"><span aria-hidden="true">🚗</span> <b>{pickupLabel(job.pickup)}</b>{job.pickup.address ? ` · ${job.pickup.address}` : ''}</div>
+        )}
         {job.services?.length > 0 && (
           <div className="small job-services">
             {job.services.map((s) => s.name).join(' · ')}

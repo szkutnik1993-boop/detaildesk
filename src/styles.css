@@ -319,6 +319,8 @@ details summary::-webkit-details-marker { display: none; }
 /* v3: wiele studiów, abonament, administrator */
 .center-load { display: grid; place-items: center; padding: 80px 0; }
 .small-brand { font-size: 18px; letter-spacing: 3px; }
+.pickup-line { margin-top: 6px; padding: 6px 10px; border-radius: 10px; background: var(--gold-soft); color: var(--text); overflow-wrap: anywhere; }
+.pickup-line b { color: var(--gold); font-weight: 600; }
 .brand-logo { display: block; max-width: 100%; height: auto; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .expired { min-height: 100vh; max-width: 460px; margin: 0 auto; padding: calc(var(--safe-t) + 40px) 20px 40px; display: flex; flex-direction: column; justify-content: center; text-align: center; }

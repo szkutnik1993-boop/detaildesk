@@ -10,6 +10,7 @@ import { PAYMENT_METHODS, PAYMENT_STATUSES, applyTransition, paymentPatch } from
 import { fmtTermPL } from '../lib/ics.js';
 import { parseNum, smsLink, telLink } from '../lib/utils.js';
 import { clientJobUrl, ownerCall } from '../lib/supabase.js';
+import { pickupLabel, mapsLink } from '../lib/pickup.js';
 
 export default function JobEdit({ id, query }) {
   const { data, api } = useData();
@@ -201,6 +202,27 @@ export default function JobEdit({ id, query }) {
               </button>
             </details>
             <button className="btn block ghost" onClick={() => confirm('Anulować wizytę?') && transition('anulowane', {}, 'Zapisuję…')}>Anuluj wizytę</button>
+          </div>
+        </Section>
+      )}
+
+      {(job.pickup || s.pickup?.enabled) && job.status !== 'anulowane' && (
+        <Section title="🚗 Odbiór i dostawa">
+          <div className="card form">
+            {job.pickup?.address && pickupLabel(job.pickup) && (
+              <div className="row between" style={{ gap: 10 }}>
+                <div style={{ minWidth: 0 }}><div className="strong">{pickupLabel(job.pickup)}</div><div className="muted small">{job.pickup.address}</div></div>
+                <a className="btn" href={mapsLink(job.pickup.address)} target="_blank" rel="noopener">Nawiguj</a>
+              </div>
+            )}
+            <div className="row gap wrap">
+              <label className="check-row sm"><input type="checkbox" checked={!!job.pickup?.car} onChange={(e) => set({ pickup: { ...(job.pickup || {}), car: e.target.checked } })} /> odbiór auta</label>
+              <label className="check-row sm"><input type="checkbox" checked={!!job.pickup?.ride} onChange={(e) => set({ pickup: { ...(job.pickup || {}), ride: e.target.checked } })} /> podwiezienie klienta</label>
+            </div>
+            {(job.pickup?.car || job.pickup?.ride) && (
+              <Field label="Adres"><input value={job.pickup?.address || ''} onChange={(e) => set({ pickup: { ...job.pickup, address: e.target.value } })} placeholder="ulica, numer, miejscowość" /></Field>
+            )}
+            {job.id && <button className="btn block ghost" onClick={() => ui.run('Zapisuję…', async () => { await persist(clean()); ui.toast('Zapisano ✓'); })}>Zapisz odbiór</button>}
           </div>
         </Section>
       )}

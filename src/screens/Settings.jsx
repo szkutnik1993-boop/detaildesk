@@ -364,6 +364,29 @@ export default function Settings() {
         </div>
       </Section>
 
+      <Section title="Odbiór i dostawa auta">
+        <div className="card form">
+          <label className="check-row">
+            <input type="checkbox" checked={!!s.pickup?.enabled} onChange={(e) => upd((n) => (n.pickup = { ...n.pickup, enabled: e.target.checked }))} />
+            Oferuję odbiór auta i podwiezienie klienta
+          </label>
+          <div className="small muted">Klient zaznaczy w formularzu rezerwacji „Potrzebuję odbioru auta” lub „Potrzebuję podwiezienia” i poda adres. W kalendarzu zobaczysz 🚗 z adresem.</div>
+          {s.pickup?.enabled && (
+            <>
+              <Field label="Cena" hint="Widoczna w formularzu, np. „gratis przy usługach od 800 zł, do 30 km – 50 zł”.">
+                <input value={s.pickup.price || ''} onChange={(e) => upd((n) => (n.pickup.price = e.target.value))} maxLength={120} />
+              </Field>
+              <Field label="Strefa" hint="Np. „Płońsk i okolice do 30 km, dalej do ustalenia”.">
+                <input value={s.pickup.area || ''} onChange={(e) => upd((n) => (n.pickup.area = e.target.value))} maxLength={160} />
+              </Field>
+              <Field label="Opis (opcjonalnie)">
+                <textarea rows={2} value={s.pickup.description || ''} onChange={(e) => upd((n) => (n.pickup.description = e.target.value))} maxLength={400} placeholder="np. Odbierzemy auto spod domu lub pracy i odwieziemy je po usłudze." />
+              </Field>
+            </>
+          )}
+        </div>
+      </Section>
+
       <Section title="Szablony SMS">
         <div className="card form">
           <div className="small muted">

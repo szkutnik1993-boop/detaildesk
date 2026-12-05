@@ -19,6 +19,7 @@ function Booking() {
     make: '', model: '', sizeId: '', serviceIds: [], paintId: '',
     slots: [{ date: addDays(todayISO(), 2), time: '09:00' }, { date: addDays(todayISO(), 3), time: '09:00' }],
     name: '', phone: '', email: '', note: '', consent: false, website: '',
+    pickup: { car: false, ride: false, address: '' },
   });
   const [errors, setErrors] = useState({});
   const [sending, setSending] = useState(false);
@@ -88,6 +89,7 @@ function Booking() {
     );
 
   const toggle = (id) => set({ serviceIds: f.serviceIds.includes(id) ? f.serviceIds.filter((x) => x !== id) : [...f.serviceIds, id] });
+  const setPickup = (patch) => set({ pickup: { ...f.pickup, ...patch } });
   const setSlot = (i, patch) => set({ slots: f.slots.map((s, k) => (k === i ? { ...s, ...patch } : s)) });
 
   const submit = async (e) => {
@@ -222,6 +224,35 @@ function Booking() {
           )}
           <Err k="slots" />
         </section>
+
+        {cfg.pickup && (
+          <section className="section">
+            <div className="section-head"><h2>🚗 Nie masz jak dojechać?</h2></div>
+            {cfg.pickup.description && <div className="small muted" style={{ marginBottom: 10 }}>{cfg.pickup.description}</div>}
+            <div className="services">
+              {[
+                ['car', 'Potrzebuję odbioru auta', 'odbierzemy auto spod domu lub pracy i odwieziemy po usłudze'],
+                ['ride', 'Potrzebuję podwiezienia', 'po zostawieniu auta podwieziemy Cię do domu'],
+              ].map(([k, label, sub]) => (
+                <button type="button" key={k} className={`service ${f.pickup[k] ? 'on' : ''}`} onClick={() => setPickup({ [k]: !f.pickup[k] })} aria-pressed={f.pickup[k]}>
+                  <span className="service-check">{f.pickup[k] && <Icon name="check" size={16} />}</span>
+                  <span className="service-name">{label}<small>{sub}</small></span>
+                </button>
+              ))}
+            </div>
+            {(f.pickup.car || f.pickup.ride) && (
+              <div className="card form" style={{ marginTop: 10 }}>
+                <label className="field"><span className="field-label">Adres odbioru / podwiezienia</span><input value={f.pickup.address} onChange={(e) => setPickup({ address: e.target.value })} placeholder="ulica, numer, miejscowość" autoComplete="street-address" /><Err k="pickupAddress" /></label>
+              </div>
+            )}
+            {(cfg.pickup.price || cfg.pickup.area) && (
+              <div className="c-summary small" style={{ marginTop: 10 }}>
+                {cfg.pickup.area && <div><span className="muted">Strefa: </span>{cfg.pickup.area}</div>}
+                {cfg.pickup.price && <div><span className="muted">Cena: </span>{cfg.pickup.price}</div>}
+              </div>
+            )}
+          </section>
+        )}
 
         <section className="section">
           <div className="section-head"><h2>4. Kontakt</h2></div>

@@ -1,5 +1,6 @@
 // Walidacja zapytania z formularza klienta (ta sama w przeglądarce i na serwerze)
 import { calcQuote } from './pricing.js';
+import { cleanPickup } from './pickup.js';
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -42,12 +43,14 @@ export function validateRequest(body, settings, today) {
   if (phone.replace(/\D/g, '').length < 9) errors.phone = 'Podaj numer telefonu.';
   if (!EMAIL_RE.test(email)) errors.email = 'Podaj poprawny e-mail.';
   if (b.consent !== true) errors.consent = 'Zgoda jest wymagana, aby wysłać zapytanie.';
+  const pk = cleanPickup(b.pickup, settings.pickup);
+  if (pk.error) errors.pickupAddress = pk.error;
 
   const calc = calcQuote({ serviceIds, sizeId, paintId }, settings);
   return {
     ok: Object.keys(errors).length === 0,
     errors,
-    clean: { make, model, name, phone, email, note, sizeId, paintId, serviceIds, slots },
+    clean: { make, model, name, phone, email, note, sizeId, paintId, serviceIds, slots, pickup: pk.pickup },
     calc,
   };
 }
