@@ -8,6 +8,7 @@ import { carLabel, computeReminders } from '../lib/reminders.js';
 import { fillTemplate, formatMoney } from '../lib/pricing.js';
 import { applyTransition } from '../lib/status.js';
 import { smsLink } from '../lib/utils.js';
+import { ownerCall } from '../lib/supabase.js';
 
 const ORDER = { w_trakcie: 0, gotowe: 1, umowione: 2 };
 
@@ -27,8 +28,16 @@ export default function Today() {
 
   const handOver = (job) =>
     ui.run('Zapisuję…', async () => {
-      await api.save('jobs', applyTransition(job, 'odebrane').job);
-      ui.toast('Auto odebrane ✓');
+      const saved = await api.save('jobs', applyTransition(job, 'odebrane').job);
+      // podziękowanie e-mailem (opinia w Google, „Umów kolejną wizytę”) – jeśli klient podał e-mail
+      const car = data.cars.find((c) => c.id === job.carId);
+      if (!(job.client?.email || car?.ownerEmail)) return ui.toast('Auto odebrane ✓');
+      try {
+        const r = await ownerCall({ action: 'notify', jobId: saved.id, type: 'thanks' });
+        ui.toast(r.skipped ? 'Auto odebrane ✓' : 'Auto odebrane ✓ Podziękowanie wysłane e-mailem');
+      } catch {
+        ui.toast('Auto odebrane ✓ (e-mail z podziękowaniem nie wyszedł)');
+      }
     });
 
   return (

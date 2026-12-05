@@ -127,6 +127,34 @@ export function clientReady({ job, carLabel, studio, jobLink }) {
   return { subject, html };
 }
 
+// link do opinii (np. Google) – tylko http(s), inaczej pomijamy przycisk
+export function safeReviewUrl(url) {
+  try {
+    const u = new URL(String(url || '').trim());
+    return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : '';
+  } catch {
+    return '';
+  }
+}
+
+// po odebraniu auta: podziękowanie, opinia w Google (jeśli studio podało link), kolejna wizyta
+export function clientThanks({ job, carLabel, studio, jobLink, reviewUrl, bookingUrl }) {
+  const subject = `Dziękujemy za wizytę – ${studio.name}`;
+  const review = safeReviewUrl(reviewUrl);
+  const first = String(job.client?.name || '').trim().split(/\s+/)[0];
+  const html = layout(
+    studio,
+    `<h2 style="margin:0 0 6px;font-size:20px">Dziękujemy${first ? `, ${h(first)}` : ''}!</h2>
+    <p style="margin:0 0 12px">Mamy nadzieję, że ${h(carLabel)} cieszy Cię efektem. Dziękujemy za zaufanie i wybór ${h(studio.name)}.</p>
+    ${review ? `<p style="margin:16px 0 4px"><b>Jak nam poszło?</b> Twoja opinia bardzo pomaga małemu studiu – zajmie Ci minutę.</p>${button(review, '★ Wystaw opinię w Google')}` : ''}
+    <p style="margin:16px 0 4px">Gdy auto znów będzie potrzebowało pielęgnacji, umówisz się w minutę:</p>
+    ${button(bookingUrl, 'Umów kolejną wizytę', !review)}
+    <p style="margin:14px 0 0;font-size:13px"><a href="${h(jobLink)}" style="color:#6B6F76">Zobacz zdjęcia z realizacji</a></p>
+    <p>Do zobaczenia!<br><b>${h(studio.signature)}</b> – ${h(studio.name)}</p>`
+  );
+  return { subject, html };
+}
+
 // ---------- e-maile platformy (DetailDesk → studio / administrator) ----------
 const PLATFORM = { name: 'DetailDesk', signature: 'DetailDesk', logoUrl: null };
 

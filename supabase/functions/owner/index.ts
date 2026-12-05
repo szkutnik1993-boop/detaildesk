@@ -2,9 +2,9 @@
 // E-maile do klienta (potwierdzenie, gotowe, protokół), test push, pomysły/uwagi do administratora.
 import {
   admin, appBase, carLabel, cors, doc, env, getSettings, getStudio, isActive, json, jobLink, icsLink,
-  sendEmail, sendStudioEmail, sendPushAll, logEmail, studioInfo,
+  sendEmail, sendStudioEmail, sendPushAll, logEmail, studioInfo, bookingLink,
 } from '../_shared/server.js';
-import { clientConfirmed, clientProtocol, clientReady, adminFeedback, adminReply } from '../_shared/emails.js';
+import { clientConfirmed, clientProtocol, clientReady, clientThanks, adminFeedback, adminReply } from '../_shared/emails.js';
 import { buildIcs } from '../_shared/ics.js';
 
 const b64 = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
@@ -138,6 +138,11 @@ Deno.serve(async (req) => {
       } else if (body.type === 'ready') {
         if (job.status !== 'gotowe' || !job.finalPrice) return json({ ok: false, error: 'Zlecenie nie jest oznaczone jako gotowe' }, 400);
         mail = clientReady({ job, carLabel: label, studio: info, ...links });
+      } else if (body.type === 'thanks') {
+        if (job.status !== 'odebrane') return json({ ok: false, error: 'Zlecenie nie jest oznaczone jako odebrane' }, 400);
+        // podziękowanie wysyłamy raz na zlecenie
+        if ((job.emails || []).some((e) => e.type === 'thanks' && e.id)) return json({ ok: true, to, skipped: 'podziękowanie było już wysłane' });
+        mail = clientThanks({ job, carLabel: label, studio: info, ...links, reviewUrl: settings.studio.googleReviewUrl, bookingUrl: bookingLink(studio.slug) });
       } else {
         return json({ ok: false, error: 'Nieznany typ wiadomości' }, 400);
       }

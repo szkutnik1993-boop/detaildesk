@@ -10,6 +10,7 @@ export const DEFAULT_SETTINGS = {
     company: '', // pełna nazwa firmy (administrator danych – RODO)
     nip: '',
     logo: null, // dataURL logo do PDF (opcjonalnie)
+    googleReviewUrl: '', // link do opinii w Google – w e-mailu z podziękowaniem po odebraniu auta
   },
   stages: ['Mycie', 'Dekontaminacja', 'Korekta', 'Powłoka', 'Wnętrze', 'Odbiór'],
   // Usługa: id, name, description (opcjonalnie), price (małe auto), correction (liczyć stan lakieru),

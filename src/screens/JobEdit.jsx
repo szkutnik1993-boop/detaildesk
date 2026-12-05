@@ -68,7 +68,7 @@ export default function JobEdit({ id, query }) {
   };
 
   const notify = async (saved, type) => {
-    if (!email) return setNotice({ warn: true, text: 'Klient nie ma adresu e-mail – wyślij SMS.' });
+    if (!email) return type === 'thanks' ? ui.toast('Zapisano ✓') : setNotice({ warn: true, text: 'Klient nie ma adresu e-mail – wyślij SMS.' });
     try {
       const r = await ownerCall({ action: 'notify', jobId: saved.id, type });
       setNotice(r.skipped ? { warn: true, text: `E-mail pominięty: ${r.skipped}` } : { text: `E-mail wysłany do ${r.to} ✓` });

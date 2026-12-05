@@ -56,7 +56,10 @@ export function applyTransition(job, to, opts = {}) {
     Object.assign(next, paymentPatch(opts, at));
     notify = 'ready';
   }
-  if (to === 'odebrane') Object.assign(next, { handedOverAt: at });
+  if (to === 'odebrane') {
+    Object.assign(next, { handedOverAt: at });
+    notify = 'thanks'; // podziękowanie + opinia w Google + „Umów kolejną wizytę”
+  }
   if (to === 'anulowane') next.cancelledAt = at;
   return { job: next, notify };
 }
