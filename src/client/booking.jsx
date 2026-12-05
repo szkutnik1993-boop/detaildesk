@@ -6,6 +6,7 @@ import { calcQuote, formatMoney } from '../lib/pricing.js';
 import { validateRequest } from '../lib/booking.js';
 import { addDays, todayISO, fmtDayLong } from '../lib/dates.js';
 import { publicGet, publicPost } from '../lib/supabase.js';
+import { prefillFromQuery } from '../lib/prefill.js';
 
 const HOURS = ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'];
 const fmtMult = (m) => `×${String(m).replace('.', ',')}`;
@@ -32,7 +33,8 @@ function Booking() {
         document.title = `Umów wizytę – ${r.studio.name}`;
         if (!r.studio.active) return setCfg(r.config);
         setCfg(r.config);
-        setF((x) => ({ ...x, sizeId: r.config.sizes[1]?.id || r.config.sizes[0].id, paintId: r.config.paints[0].id }));
+        // wybór przekazany w linku (np. z konfiguratora na stronie studia) nadpisuje domyślne wartości
+        setF((x) => ({ ...x, sizeId: r.config.sizes[1]?.id || r.config.sizes[0].id, paintId: r.config.paints[0].id, ...prefillFromQuery(window.location.search, r.config) }));
       })
       .catch((e) => setLoadErr(e.message));
   }, []);
@@ -49,7 +51,7 @@ function Booking() {
           <p>Formularz online jest teraz wyłączony.</p>
         </div>
         {cfg.studio.phone && (
-          <a className="btn primary block" href={`tel:${cfg.studio.phone.replace(/[^d+]/g, '')}`}><Icon name="phone" /> Zadzwoń do studia: {cfg.studio.phone}</a>
+          <a className="btn primary block" href={`tel:${cfg.studio.phone.replace(/[^\d+]/g, '')}`}><Icon name="phone" /> Zadzwoń do studia: {cfg.studio.phone}</a>
         )}
       </Shell>
     );
