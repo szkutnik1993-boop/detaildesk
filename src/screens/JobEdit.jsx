@@ -11,6 +11,7 @@ import { fmtTermPL } from '../lib/ics.js';
 import { parseNum, smsLink, telLink } from '../lib/utils.js';
 import { clientJobUrl, ownerCall } from '../lib/supabase.js';
 import { pickupLabel, mapsLink } from '../lib/pickup.js';
+import { cleanCalendar, jobDays, spanDays } from '../lib/availability.js';
 
 export default function JobEdit({ id, query }) {
   const { data, api } = useData();
@@ -170,6 +171,7 @@ export default function JobEdit({ id, query }) {
               <Field label="Data wizyty"><input type="date" value={job.date || ''} onChange={(e) => set({ date: e.target.value })} /></Field>
               <Field label="Godzina"><input type="time" value={job.time || ''} onChange={(e) => set({ time: e.target.value })} /></Field>
             </div>
+            <DaysField job={job} set={set} settings={data.settings} />
             <button className="btn primary block big-one" onClick={() => transition('umowione', { date: job.date, time: job.time }, 'Potwierdzam termin…')}>
               <Icon name="check" /> Potwierdź termin
             </button>
@@ -197,6 +199,7 @@ export default function JobEdit({ id, query }) {
                 <Field label="Data"><input type="date" value={job.date || ''} onChange={(e) => set({ date: e.target.value })} /></Field>
                 <Field label="Godzina"><input type="time" value={job.time || ''} onChange={(e) => set({ time: e.target.value })} /></Field>
               </div>
+              <DaysField job={job} set={set} settings={data.settings} />
               <button className="btn block" onClick={() => ui.run('Zapisuję termin…', async () => { const saved = await persist({ ...clean(), confirmedAt: new Date().toISOString() }); await notify(saved, 'confirmed'); })}>
                 <Icon name="check" /> Zapisz i wyślij nowe potwierdzenie
               </button>
@@ -451,5 +454,23 @@ function PaymentFields({ method, setMethod, status, setStatus }) {
         <Segmented options={Object.entries(PAYMENT_STATUSES).map(([value, label]) => ({ value, label }))} value={status} onChange={setStatus} />
       </div>
     </>
+  );
+}
+
+// czas zajęcia studia (kalendarz dostępności) i przewidywany odbiór
+function DaysField({ job, set, settings }) {
+  if (!job.date) return null;
+  const cal = cleanCalendar(settings.calendar);
+  const n = jobDays(job, settings.services);
+  const end = spanDays(job.date, n, cal).pop();
+  return (
+    <div className="row gap small wrap" style={{ alignItems: 'center' }}>
+      <label className="check-row sm">
+        zajmuje
+        <input className="months" inputMode="numeric" value={job.days ?? n} aria-label="Ile dni pracy zajmuje zlecenie" onChange={(e) => set({ days: Number(e.target.value.replace(/\D/g, '')) || null })} />
+        dni
+      </label>
+      <span className="muted">przewidywany odbiór: <b className="gold">{fmtDate(end)}</b></span>
+    </div>
   );
 }

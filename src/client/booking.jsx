@@ -7,6 +7,8 @@ import { validateRequest } from '../lib/booking.js';
 import { addDays, todayISO, fmtDayLong } from '../lib/dates.js';
 import { publicGet, publicPost } from '../lib/supabase.js';
 import { prefillFromQuery } from '../lib/prefill.js';
+import { canStart, dayState, daysFor } from '../lib/availability.js';
+import DayCalendar, { Legend } from '../components/DayCalendar.jsx';
 
 const HOURS = ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'];
 const fmtMult = (m) => `×${String(m).replace('.', ',')}`;
@@ -25,6 +27,7 @@ function Booking() {
   const [sending, setSending] = useState(false);
   const [sendErr, setSendErr] = useState(null);
   const [done, setDone] = useState(null);
+  const [av, setAv] = useState(null); // kalendarz dostępności (null = wyłączony / wczytywanie)
   const set = (patch) => setF((x) => ({ ...x, ...patch }));
 
   useEffect(() => {
@@ -35,7 +38,14 @@ function Booking() {
         if (!r.studio.active) return setCfg(r.config);
         setCfg(r.config);
         // wybór przekazany w linku (np. z konfiguratora na stronie studia) nadpisuje domyślne wartości
-        setF((x) => ({ ...x, sizeId: r.config.sizes[1]?.id || r.config.sizes[0].id, paintId: r.config.paints[0].id, ...prefillFromQuery(window.location.search, r.config) }));
+        const pre = prefillFromQuery(window.location.search, r.config);
+        const cal = !!r.config.calendar?.enabled;
+        if (!cal) delete pre.slots;
+        setF((x) => ({ ...x, sizeId: r.config.sizes[1]?.id || r.config.sizes[0].id, paintId: r.config.paints[0].id, ...(cal ? { slots: [] } : {}), ...pre }));
+        if (cal)
+          publicGet({ action: 'availability', ...(studioSlug() ? { s: studioSlug() } : {}) })
+            .then((a) => a.availability?.enabled && setAv(a.availability))
+            .catch(() => {});
       })
       .catch((e) => setLoadErr(e.message));
   }, []);
@@ -77,7 +87,11 @@ function Booking() {
         <div className="card">
           <div className="kv">
             <div className="full"><span>Usługi</span>{done.items.map((i) => i.name).join(', ')}</div>
-            <div className="full"><span>Proponowane terminy</span>{done.slots.map((s) => `${fmtDayLong(s.date)}${s.time ? ', ' + s.time : ''}`).join(' · ')}</div>
+            {done.span?.ok ? (
+              <div className="full"><span>Oddanie auta · przewidywany odbiór</span>{fmtDayLong(done.slots[0].date)} · {fmtDayLong(done.span.pickup)}</div>
+            ) : (
+              <div className="full"><span>Proponowane terminy</span>{done.slots.map((s) => `${fmtDayLong(s.date)}${s.time ? ', ' + s.time : ''}`).join(' · ')}</div>
+            )}
             <div><span>Cena orientacyjna</span>ok. {formatMoney(done.total)} zł</div>
           </div>
           <div className="small muted" style={{ marginTop: 10 }}>Cena potwierdzana po oględzinach auta.</div>
@@ -95,7 +109,7 @@ function Booking() {
   const submit = async (e) => {
     e.preventDefault();
     setSendErr(null);
-    const v = validateRequest(f, cfg, todayISO());
+    const v = validateRequest(f, cfg, todayISO(), av);
     setErrors(v.errors);
     if (!v.ok) {
       setTimeout(() => document.querySelector('.c-error')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
@@ -104,7 +118,7 @@ function Booking() {
     setSending(true);
     try {
       await publicPost(studioSlug() ? `request&s=${encodeURIComponent(studioSlug())}` : 'request', f);
-      setDone({ name: f.name.trim().split(' ')[0], email: f.email.trim(), total: calc.total, items: calc.items, slots: f.slots });
+      setDone({ name: f.name.trim().split(' ')[0], email: f.email.trim(), total: calc.total, items: calc.items, slots: f.slots, span: av && f.slots[0] ? canStart(av, f.slots[0].date, daysFor(f.serviceIds, cfg.services)) : null });
       window.scrollTo(0, 0);
     } catch (err) {
       setSending(false);
@@ -197,6 +211,41 @@ function Booking() {
           </div>
         )}
 
+        {av ? (
+          <section className="section">
+            <div className="section-head"><h2>3. Dzień oddania auta</h2></div>
+            {(() => {
+              const n = daysFor(f.serviceIds, cfg.services);
+              const pick = f.slots[0]?.date ? canStart(av, f.slots[0].date, n) : null;
+              return (
+                <>
+                  <div className="small muted" style={{ marginBottom: 10 }}>
+                    Złote dni są wolne. {n > 1 ? `Wybrane usługi zajmują ${n} dni pracy – zaznaczymy je w kalendarzu.` : 'Wybrane usługi zajmują 1 dzień.'} Termin potwierdzę e-mailem, a do tego czasu jest wstępnie zarezerwowany dla Ciebie.
+                  </div>
+                  <DayCalendar
+                    from={av.from}
+                    to={av.to}
+                    state={(d) => dayState(av, d)}
+                    pickable={(d) => canStart(av, d, n).ok}
+                    selected={pick?.ok ? pick.days : []}
+                    pickup={pick?.ok ? pick.pickup : null}
+                    onPick={(d) => set({ slots: [{ date: d, time: '' }] })}
+                  />
+                  <Legend />
+                  {pick?.ok && (
+                    <div className="daycal-pick">
+                      Oddajesz auto: <b>{fmtDayLong(pick.days[0])}</b>
+                      <br />
+                      Przewidywany odbiór: <b>{fmtDayLong(pick.pickup)}</b>{n > 1 ? ` (${n} dni pracy)` : ''}
+                    </div>
+                  )}
+                  {f.slots[0]?.date && pick && !pick.ok && <div className="c-error">Wybrany dzień jest już zajęty lub nie mieści się w nim cała usługa – wybierz inny złoty dzień.</div>}
+                  <Err k="slots" />
+                </>
+              );
+            })()}
+          </section>
+        ) : (
         <section className="section">
           <div className="section-head"><h2>3. Proponowane terminy</h2></div>
           <div className="small muted" style={{ marginBottom: 10 }}>Podaj 2–3 terminy, które Ci pasują – potwierdzę jeden z nich.</div>
@@ -224,6 +273,7 @@ function Booking() {
           )}
           <Err k="slots" />
         </section>
+        )}
 
         {cfg.pickup && (
           <section className="section">

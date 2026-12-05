@@ -15,6 +15,7 @@ import { TERMS_VERSION } from '../_shared/legal.js';
 import { normRef } from '../_shared/referral.js';
 import { foundersStatus } from '../_shared/founders.js';
 import { pickupLabel } from '../_shared/pickup.js';
+import { availability, spanDays, addDaysISO, BLOCKING, cleanCalendar } from '../_shared/availability.js';
 
 const TOKEN_RE = /^[a-f0-9]{48}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -45,6 +46,22 @@ async function handleConfig(url, db) {
   return json({ ok: true, studio: studioPublic(studio, settings), config: isActive(studio) ? cfg : { studio: cfg.studio } });
 }
 
+// zajętość dni studia (tylko daty – bez danych klientów)
+async function studioAvailability(db, studioId, settings) {
+  const today = warsawToday();
+  const { data, error } = await db.from('jobs').select('data').eq('studio_id', studioId).in('data->>status', BLOCKING).gte('data->>date', addDaysISO(today, -45));
+  if (error) throw error;
+  return availability({ jobs: (data || []).map((r) => r.data), settings, today });
+}
+
+async function handleAvailability(url, db) {
+  const studio = await getStudio(db, { slug: url.searchParams.get('s') || DEFAULT_SLUG() });
+  if (!studio) return json({ ok: false, error: 'Nie znaleziono studia.' }, 404);
+  const settings = await getSettings(db, studio.id);
+  if (!isActive(studio) || !settings.calendar?.enabled) return json({ ok: true, availability: { enabled: false } });
+  return json({ ok: true, availability: await studioAvailability(db, studio.id, settings) });
+}
+
 async function handleRequest(req, url, db) {
   const body = await req.json().catch(() => ({}));
   if (body.website) return json({ ok: true });
@@ -56,7 +73,8 @@ async function handleRequest(req, url, db) {
   if (rl.limited) return json({ ok: false, error: 'Zbyt wiele zapytań. Spróbuj za godzinę lub zadzwoń.' }, 429);
 
   const settings = await getSettings(db, studio.id);
-  const v = validateRequest(body, settings, warsawToday());
+  const av = settings.calendar?.enabled ? await studioAvailability(db, studio.id, settings) : null;
+  const v = validateRequest(body, settings, warsawToday(), av);
   if (!v.ok) return json({ ok: false, errors: v.errors }, 400);
   await rl.log();
   const c = v.clean;
@@ -83,6 +101,7 @@ async function handleRequest(req, url, db) {
   const jobData = {
     status: 'zapytanie', source: 'online', carId: carRow.id,
     date: c.slots[0].date, time: c.slots[0].time, proposedSlots: c.slots,
+    ...(av ? { days: c.days, endDate: spanDays(c.slots[0].date, c.days, cleanCalendar(settings.calendar)).pop() } : {}),
     client: { name: c.name, phone: c.phone, email: c.email },
     services: v.calc.items.map((i) => ({ serviceId: i.id, name: i.name, price: i.price, coating: i.coating })),
     price: v.calc.total, estimate: v.calc.total, sizeId: c.sizeId, paintId: v.calc.needsPaint ? c.paintId : null,
@@ -255,6 +274,7 @@ Deno.serve(async (req) => {
     if (req.method === 'GET' && action === 'job') return await handleJob(url, db);
     if (req.method === 'GET' && action === 'ics') return await handleIcs(url, db);
     if (req.method === 'GET' && action === 'founders') return await handleFounders(db);
+    if (req.method === 'GET' && action === 'availability') return await handleAvailability(url, db);
     if (req.method === 'POST' && action === 'request') return await handleRequest(req, url, db);
     if (req.method === 'POST' && action === 'register') return await handleRegister(req, db);
     return json({ ok: false, error: 'Nieznana akcja' }, 404);

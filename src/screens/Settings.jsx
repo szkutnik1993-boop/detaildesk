@@ -9,9 +9,10 @@ import { PLATFORM_CONTACT, SITE_URL, bookingUrl as bookingLinkFor } from '../con
 import { LEGAL_PATHS } from '../lib/legal.js';
 import { ExtendNote } from './Onboarding.jsx';
 import { go } from '../router.js';
-import { daysBetween, fmtDateTime, todayISO } from '../lib/dates.js';
+import { addDays, daysBetween, fmtDate, fmtDateTime, todayISO } from '../lib/dates.js';
 import { fileToDataURL, parseNum } from '../lib/utils.js';
 import { calcQuote } from '../lib/pricing.js';
+import { WEEKDAYS } from '../lib/availability.js';
 import { currentSubscription, disablePush, enablePush, isStandalone } from '../lib/push.js';
 import { ownerCall } from '../lib/supabase.js';
 
@@ -47,6 +48,7 @@ export default function Settings() {
     clean.services = clean.services.filter((x) => x.name.trim()).map((x) => normalizeService({ ...x, name: x.name.trim(), description: (x.description || '').trim(), price: parseNum(x.price) }));
     clean.sizes = clean.sizes.map((x) => ({ ...x, mult: parseNum(x.mult, 1) }));
     clean.paints = clean.paints.map((x) => ({ ...x, mult: parseNum(x.mult, 1) }));
+    clean.calendar = { ...clean.calendar, capacity: parseNum(clean.calendar?.capacity, 1) };
     clean.rounding = parseNum(clean.rounding, 10);
     clean.paintThreshold = parseNum(clean.paintThreshold, 250);
     clean.reminders.coatingMonths = parseNum(clean.reminders.coatingMonths, 6);
@@ -303,6 +305,18 @@ export default function Settings() {
                   <input type="checkbox" checked={!!x.correction} onChange={(e) => upd((n) => (n.services[i].correction = e.target.checked))} /> liczyć stan lakieru
                 </label>
                 <label className="check-row sm">
+                  zajmuje
+                  <input
+                    className="months"
+                    inputMode="numeric"
+                    placeholder="1"
+                    value={x.days ?? ''}
+                    aria-label={`Ile dni zajmuje: ${x.name}`}
+                    onChange={(e) => upd((n) => (n.services[i].days = e.target.value.replace(/\D/g, '') || null))}
+                  />
+                  dni
+                </label>
+                <label className="check-row sm">
                   przypomnienie po
                   <input
                     className="months"
@@ -378,6 +392,44 @@ export default function Settings() {
           <Field label="Etapy – oddzielone przecinkami">
             <input value={s.stages.join(', ')} onChange={(e) => upd((n) => (n.stages = e.target.value.split(',').map((x) => x.trim()).filter(Boolean)))} />
           </Field>
+        </div>
+      </Section>
+
+      <Section title="Kalendarz dostępności">
+        <div className="card form">
+          <label className="check-row">
+            <input type="checkbox" checked={!!s.calendar?.enabled} onChange={(e) => upd((n) => (n.calendar = { ...n.calendar, enabled: e.target.checked }))} />
+            Klient wybiera dzień oddania auta w kalendarzu
+          </label>
+          <div className="small muted">
+            W formularzu rezerwacji klient widzi 2 miesiące: wolne dni na złoto, zajęte na szaro. Wybrany dzień (i kolejne dni pracy wg czasu usługi) jest wstępnie zablokowany do Twojego potwierdzenia lub odrzucenia. Czas zajęcia ustawisz przy usługach w cenniku („zajmuje … dni”).
+          </div>
+          <div className="field-label">Dni pracy</div>
+          <div className="weekdays">
+            {WEEKDAYS.map((w) => {
+              const on = (s.calendar?.workDays || []).includes(w.d);
+              return (
+                <button key={w.d} type="button" aria-pressed={on} onClick={() => upd((n) => (n.calendar = { ...n.calendar, workDays: on ? n.calendar.workDays.filter((x) => x !== w.d) : [...n.calendar.workDays, w.d] }))}>
+                  {w.short}
+                </button>
+              );
+            })}
+          </div>
+          <Field label="Ile aut naraz" hint="Ile aut możesz mieć w studiu jednego dnia. Dzień jest zajęty, gdy osiągniesz ten limit.">
+            <input className="price" inputMode="numeric" value={s.calendar?.capacity ?? 1} onChange={(e) => upd((n) => (n.calendar = { ...n.calendar, capacity: e.target.value.replace(/\D/g, '') }))} />
+          </Field>
+          <div className="field-label">Zablokowane dni (urlop, inne zajęcia)</div>
+          <div className="small muted">Pojedyncze dni zablokujesz też stuknięciem w kalendarzu (zakładka Kalendarz → Dostępność).</div>
+          <BlockRange onAdd={(days) => upd((n) => (n.calendar = { ...n.calendar, blocked: [...new Set([...(n.calendar.blocked || []), ...days])].sort() }))} />
+          {(s.calendar?.blocked || []).filter((d) => d >= todayISO()).length > 0 && (
+            <div className="blocked-list">
+              {(s.calendar.blocked || []).filter((d) => d >= todayISO()).map((d) => (
+                <button key={d} type="button" aria-label={`Odblokuj ${fmtDate(d)}`} onClick={() => upd((n) => (n.calendar = { ...n.calendar, blocked: n.calendar.blocked.filter((x) => x !== d) }))}>
+                  {fmtDate(d)} ✕
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </Section>
 
@@ -488,6 +540,28 @@ export default function Settings() {
           </button>
         </div>
       )}
+    </div>
+  );
+}
+
+// dodanie zakresu blokady (np. urlop od–do)
+function BlockRange({ onAdd }) {
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const add = () => {
+    if (!from) return;
+    const end = to && to >= from ? to : from;
+    const days = [];
+    for (let d = from; d <= end && days.length < 366; d = addDays(d, 1)) days.push(d);
+    onAdd(days);
+    setFrom('');
+    setTo('');
+  };
+  return (
+    <div className="grid2" style={{ alignItems: 'end' }}>
+      <Field label="Od"><input type="date" min={todayISO()} value={from} onChange={(e) => setFrom(e.target.value)} /></Field>
+      <Field label="Do (opcjonalnie)"><input type="date" min={from || todayISO()} value={to} onChange={(e) => setTo(e.target.value)} /></Field>
+      <button type="button" className="btn block" style={{ gridColumn: '1 / -1' }} disabled={!from} onClick={add}>Zablokuj {to && to > from ? 'dni' : 'dzień'}</button>
     </div>
   );
 }

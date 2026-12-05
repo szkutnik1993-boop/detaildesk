@@ -1,5 +1,7 @@
 import { publicPickup } from './pickup.js';
+import { cleanCalendar } from './availability.js';
 // Domyślne ustawienia aplikacji – wszystko można zmienić w Ustawieniach.
+
 export const DEFAULT_SETTINGS = {
   studio: {
     name: 'ARC Detailing',
@@ -17,6 +19,8 @@ export const DEFAULT_SETTINGS = {
   // Usługa: id, name, description (opcjonalnie), price (małe auto), correction (liczyć stan lakieru),
   // reminderMonths (zaproszenie po X mies., null = brak), coating (szablon „serwis powłoki”), hidden (ukryta).
   // Kolejność w tablicy = kolejność w formularzu klienta i w wycenach.
+  // kalendarz dostępności w formularzu rezerwacji (dzienny); domyślnie wyłączony
+  calendar: { enabled: false, workDays: [1, 2, 3, 4, 5, 6], capacity: 1, blocked: [] },
   services: [
     { id: 'mycie', name: 'Mycie zewnętrzne', description: 'ręczne, 2 wiadra, felgi, osuszanie', price: 150, correction: false, reminderMonths: null },
     { id: 'mycie-wosk', name: 'Mycie + wosk', description: 'mycie zewnętrzne i zabezpieczenie lakieru woskiem', price: 250, correction: false, reminderMonths: 2 },
@@ -67,6 +71,7 @@ export function mergeSettings(saved) {
     ...saved,
     studio: { ...d.studio, ...(saved.studio || {}) },
     pickup: { ...d.pickup, ...(saved.pickup || {}) },
+    calendar: cleanCalendar({ ...d.calendar, ...(saved.calendar || {}) }),
     reminders: { ...d.reminders, ...(saved.reminders || {}) },
     templates: { ...d.templates, ...(saved.templates || {}) },
     services: (Array.isArray(saved.services) ? saved.services : d.services).map((s) => normalizeService(s, saved.reminders?.coatingMonths)),
@@ -88,6 +93,10 @@ export function normalizeService(s, coatingMonths) {
     const n = Number(String(v ?? '').replace(',', '.').replace(/\s/g, ''));
     if (String(v ?? '').trim() !== '' && Number.isFinite(n) && n > 0) sp[k] = n;
   }
+  // czas zajęcia w dniach (kalendarz dostępności); puste = 1 dzień
+  const dn = Math.round(Number(String(s.days ?? '').replace(',', '.')));
+  if (Number.isFinite(dn) && dn >= 1 && dn <= 30) out.days = dn;
+  else delete out.days;
   if (Object.keys(sp).length) out.sizePrices = sp;
   else delete out.sizePrices;
   return out;
@@ -107,7 +116,8 @@ export function publicConfig(s) {
   const { name, signature, phone, email, web, address, company, nip } = s.studio;
   return {
     studio: { name, signature, phone, email, web, address, company, nip },
-    services: s.services.filter((x) => !x.hidden).map(({ id, name, description, price, correction, sizePrices }) => ({ id, name, description: description || '', price, correction, ...(sizePrices ? { sizePrices } : {}) })),
+    services: s.services.filter((x) => !x.hidden).map(({ id, name, description, price, correction, sizePrices, days }) => ({ id, name, description: description || '', price, correction, ...(sizePrices ? { sizePrices } : {}), ...(days ? { days } : {}) })),
+    calendar: { enabled: !!s.calendar?.enabled },
     sizes: s.sizes,
     paints: s.paints,
     rounding: s.rounding,

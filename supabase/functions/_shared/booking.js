@@ -1,6 +1,7 @@
 // Walidacja zapytania z formularza klienta (ta sama w przeglądarce i na serwerze)
 import { calcQuote } from './pricing.js';
 import { cleanPickup } from './pickup.js';
+import { canStart, daysFor } from './availability.js';
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -12,7 +13,8 @@ export const normPhone = (p) => {
   return s.startsWith('+') ? '+' + s.slice(1).replace(/\+/g, '') : s.replace(/\+/g, '');
 };
 
-export function validateRequest(body, settings, today) {
+// av – dostępność (kalendarz dzienny); bez niej sprawdzane są tylko daty
+export function validateRequest(body, settings, today, av) {
   const errors = {};
   const b = body || {};
   const make = cleanText(b.make, 60);
@@ -24,17 +26,20 @@ export function validateRequest(body, settings, today) {
   const sizeId = String(b.sizeId || '');
   const paintId = String(b.paintId || settings.paints[0]?.id);
   const serviceIds = Array.isArray(b.serviceIds) ? b.serviceIds.map(String).filter((id) => settings.services.some((s) => s.id === id && !s.hidden)) : [];
+  const calendarOn = !!settings.calendar?.enabled;
   const slots = (Array.isArray(b.slots) ? b.slots : [])
-    .map((s) => ({ date: String(s?.date || ''), time: String(s?.time || '') }))
+    .map((s) => ({ date: String(s?.date || ''), time: calendarOn ? '' : String(s?.time || '') }))
     .filter((s) => s.date)
-    .slice(0, 3);
+    .slice(0, calendarOn ? 1 : 3);
+  const days = daysFor(serviceIds, settings.services);
 
   if (!make) errors.make = 'Podaj markę auta.';
   if (!model) errors.model = 'Podaj model auta.';
   if (!settings.sizes.some((s) => s.id === sizeId)) errors.sizeId = 'Wybierz wielkość auta.';
   if (!serviceIds.length) errors.serviceIds = 'Wybierz przynajmniej jedną usługę.';
   if (!settings.paints.some((p) => p.id === paintId)) errors.paintId = 'Wybierz stan lakieru.';
-  if (slots.length < 1) errors.slots = 'Zaproponuj przynajmniej jeden termin (najlepiej 2–3).';
+  if (slots.length < 1) errors.slots = calendarOn ? 'Wybierz w kalendarzu dzień oddania auta.' : 'Zaproponuj przynajmniej jeden termin (najlepiej 2–3).';
+  else if (calendarOn && av && !canStart(av, slots[0].date, days).ok) errors.slots = 'Ten termin jest już zajęty – wybierz inny wolny (złoty) dzień.';
   for (const s of slots) {
     if (!DATE_RE.test(s.date) || s.date < today) errors.slots = 'Terminy muszą być w przyszłości.';
     if (s.time && !TIME_RE.test(s.time)) errors.slots = 'Nieprawidłowa godzina.';
@@ -50,7 +55,7 @@ export function validateRequest(body, settings, today) {
   return {
     ok: Object.keys(errors).length === 0,
     errors,
-    clean: { make, model, name, phone, email, note, sizeId, paintId, serviceIds, slots, pickup: pk.pickup },
+    clean: { make, model, name, phone, email, note, sizeId, paintId, serviceIds, slots, days, pickup: pk.pickup },
     calc,
   };
 }

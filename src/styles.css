@@ -430,3 +430,31 @@ details summary::-webkit-details-marker { display: none; }
 .grid2.keep-2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .tabbar button span { font-size: 10.5px; text-align: center; line-height: 1.15; }
 .danger-zone { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; padding: 12px; border-radius: 14px; border: 1px solid rgba(224,106,95,0.45); background: rgba(224,106,95,0.08); }
+
+/* kalendarz dostępności (dzienny) */
+.daycal { background: var(--card); border: 1px solid var(--line, #2a2a2a); border-radius: 14px; padding: 10px 10px 12px; }
+.daycal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.daycal-head b { font-size: 16px; }
+.daycal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.daycal-dow { text-align: center; font-size: 11px; letter-spacing: 1px; color: var(--muted, #8d8a82); padding: 2px 0 4px; }
+.dc { aspect-ratio: 1; min-height: 38px; border-radius: 10px; border: 1.5px solid transparent; background: none; color: inherit; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; padding: 0; position: relative; transition: background .2s, border-color .2s, color .2s, transform .15s; }
+.dc:disabled { cursor: default; }
+.dc-free { border-color: rgba(201, 164, 92, .55); color: var(--gold); background: rgba(201, 164, 92, .08); }
+.dc-free:not(:disabled):not(.dc-sel):hover { background: rgba(201, 164, 92, .2); }
+.dc-part { border-color: rgba(201, 164, 92, .35); color: var(--gold); background: repeating-linear-gradient(135deg, rgba(201,164,92,.1) 0 4px, transparent 4px 8px); }
+.dc-busy { background: #2a2a2a; color: #6f6c66; text-decoration: line-through; }
+.dc-blocked { background: repeating-linear-gradient(135deg, #3a2323 0 5px, #2a1c1c 5px 10px); color: #b88; }
+.dc-off, .dc-out { color: #4b4946; }
+.dc.dc-sel { background: rgba(201, 164, 92, .35); border-color: var(--gold); color: #fff; }
+.dc.dc-first, .dc.dc-pick { background: var(--gold); color: #111; border-color: var(--gold); }
+.dc-pick::after { content: ''; position: absolute; left: 50%; bottom: 4px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: #111; }
+.daycal-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; }
+.daycal-legend i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 4px; border-width: 1.5px; border-style: solid; }
+.daycal-legend i.dc-off { border-color: #333; }
+.daycal-pick { margin-top: 10px; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(201,164,92,.45); background: rgba(201,164,92,.08); }
+.daycal-pick b { color: var(--gold); }
+.weekdays { display: flex; flex-wrap: wrap; gap: 6px; }
+.weekdays button { min-width: 44px; min-height: 40px; border-radius: 10px; border: 1.5px solid #333; background: none; color: inherit; font: inherit; font-weight: 600; }
+.weekdays button[aria-pressed='true'] { border-color: var(--gold); color: var(--gold); background: var(--gold-soft); }
+.blocked-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.blocked-list button { border: 1px solid #4a2f2f; background: #2a1c1c; color: #dbb; border-radius: 999px; padding: 6px 10px; font: inherit; font-size: 13px; }

@@ -18,5 +18,7 @@ export function prefillFromQuery(search, cfg) {
   if (make) out.make = make;
   if (model) out.model = model;
   if (note) out.note = note;
+  const day = String(q.get('data') || '');
+  if (/^\d{4}-\d{2}-\d{2}$/.test(day)) out.slots = [{ date: day, time: '' }];
   return out;
 }
