@@ -1,11 +1,11 @@
-<!-- Źródło: detaildesk-dokumenty-prawne.md. [NIP] i [DATA PUBLIKACJI] do uzupełnienia. Wersja: legal.js → TERMS_VERSION -->
+<!-- Źródło: detaildesk-dokumenty-prawne.md. [DATA PUBLIKACJI] do uzupełnienia. Wersja: legal.js → TERMS_VERSION -->
 ## Polityka prywatności DetailDesk
 
 Obowiązuje od [DATA PUBLIKACJI].
 
 ### 1. Kto jest administratorem
 
-Administratorem danych Studiów i osób korzystających z Kont jest Tomasz Szkutnik, Arcelin 16B, 09-100 Płońsk, NIP [NIP], e-mail: arccardetailing@gmail.com.
+Administratorem danych Studiów i osób korzystających z Kont jest Tomasz Szkutnik, Arcelin 16B, 09-100 Płońsk, NIP 9462612305, e-mail: arccardetailing@gmail.com.
 
 Dane klientów studiów, np. osoby rezerwującej wizytę, administruje **studio**, u którego odbywa się wizyta. DetailDesk przetwarza je wyłącznie na zlecenie studia. W sprawie tych danych należy kontaktować się ze studiem.
 

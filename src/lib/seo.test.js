@@ -97,7 +97,8 @@ describe('strona główna: opinie i stopka', () => {
     const f = companyFooter();
     expect(f).toContain('Tomasz Szkutnik');
     expect(f).toContain('Arcelin 16B, 09-100 Płońsk');
-    expect(f).not.toContain('NIP');
+    expect(f).toContain('NIP: 9462612305');
+    expect(companyFooter({ name: 'A', address: 'B', nip: '', email: 'x@y.pl' })).not.toContain('NIP');
     expect(companyFooter({ name: 'A', address: 'B', nip: '123', email: 'x@y.pl' })).toContain('NIP: 123');
     expect(f).toContain('mailto:arccardetailing@gmail.com');
   });

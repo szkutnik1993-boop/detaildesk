@@ -7,7 +7,7 @@ export const CTA_URL = 'https://app.detaildesk.pl/rejestracja/';
 export const COMPANY = {
   name: 'Tomasz Szkutnik',
   address: 'Arcelin 16B, 09-100 Płońsk',
-  nip: '', // do uzupełnienia – bez NIP-u stopka go nie pokazuje
+  nip: '9462612305',
   email: 'arccardetailing@gmail.com',
 };
 

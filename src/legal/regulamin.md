@@ -1,11 +1,11 @@
-<!-- Źródło: detaildesk-dokumenty-prawne.md. [NIP] i [DATA PUBLIKACJI] do uzupełnienia. Wersja: legal.js → TERMS_VERSION -->
+<!-- Źródło: detaildesk-dokumenty-prawne.md. [DATA PUBLIKACJI] do uzupełnienia. Wersja: legal.js → TERMS_VERSION -->
 ## Regulamin świadczenia usługi DetailDesk
 
 Obowiązuje od [DATA PUBLIKACJI].
 
 ### §1. Usługodawca
 
-1. Usługę DetailDesk świadczy Tomasz Szkutnik, Arcelin 16B, 09-100 Płońsk, NIP [NIP], prowadzący działalność nierejestrowaną (art. 5 ustawy Prawo przedsiębiorców), dalej „Usługodawca”.
+1. Usługę DetailDesk świadczy Tomasz Szkutnik, Arcelin 16B, 09-100 Płońsk, NIP 9462612305, prowadzący działalność nierejestrowaną (art. 5 ustawy Prawo przedsiębiorców), dalej „Usługodawca”.
 2. Kontakt: arccardetailing@gmail.com lub formularz „Wyślij pomysł lub uwagę” w aplikacji.
 
 ### §2. Definicje
@@ -84,7 +84,7 @@ Obowiązuje od [DATA PUBLIKACJI].
 
 Umowa zostaje zawarta w chwili akceptacji Regulaminu przez Studio, na podstawie art. 28 RODO.
 
-**Strony:** Studio jako **Administrator** oraz Tomasz Szkutnik, Arcelin 16B, 09-100 Płońsk, NIP [NIP], jako **Podmiot przetwarzający**.
+**Strony:** Studio jako **Administrator** oraz Tomasz Szkutnik, Arcelin 16B, 09-100 Płońsk, NIP 9462612305, jako **Podmiot przetwarzający**.
 
 ### §1. Przedmiot
 
