@@ -1,7 +1,7 @@
-<!-- Źródło: detaildesk-dokumenty-prawne.md. [DATA PUBLIKACJI] do uzupełnienia. Wersja: legal.js → TERMS_VERSION -->
+<!-- Źródło: detaildesk-dokumenty-prawne.md. Wersja: legal.js → TERMS_VERSION -->
 ## Polityka prywatności DetailDesk
 
-Obowiązuje od [DATA PUBLIKACJI].
+Obowiązuje od 1 grudnia 2026 r.
 
 ### 1. Kto jest administratorem
 
