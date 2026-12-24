@@ -8,12 +8,15 @@ export const COMPANY = {
   name: 'Tomasz Szkutnik',
   address: 'Arcelin 16B, 09-100 Płońsk',
   nip: '9462612305',
-  email: 'arccardetailing@gmail.com',
+  email: 'kontakt@detaildesk.pl',
+  phone: '691 192 432',
+  whatsapp: 'https://wa.me/48691192432',
 };
 
 export const PAGES = [
   {
     slug: 'program-dla-studia-detailingowego',
+    shots: ['kalendarz', 'protokol', 'finanse'],
     nav: 'Program dla studia detailingowego',
     title: 'Program dla studia detailingowego – DetailDesk',
     description: 'Program dla studia detailingowego: rezerwacje online, wyceny, protokół przyjęcia auta i kalendarz w telefonie. 30 dni za darmo, potem 49 zł/mies.',
@@ -51,6 +54,7 @@ export const PAGES = [
   },
   {
     slug: 'rezerwacje-online-detailing',
+    shots: ['formularz', 'zapytanie', 'kalendarz'],
     nav: 'Rezerwacje online dla detailingu',
     title: 'Rezerwacje online dla studia detailingowego – DetailDesk',
     description: 'Rezerwacje online dla detailingu: klient wybiera usługi, widzi cenę orientacyjną i proponuje terminy. Ty potwierdzasz jednym kliknięciem. 30 dni za darmo.',
@@ -88,6 +92,7 @@ export const PAGES = [
   },
   {
     slug: 'protokol-przyjecia-auta',
+    shots: ['protokol', 'karta', 'gotowe'],
     nav: 'Protokół przyjęcia auta',
     title: 'Protokół przyjęcia auta do detailingu – w telefonie, z PDF',
     description: 'Protokół przyjęcia auta w telefonie: przebieg, pomiar lakieru na 9 elementach, zdjęcia uszkodzeń, podpis klienta palcem i PDF mailem. 30 dni za darmo.',
@@ -125,6 +130,7 @@ export const PAGES = [
   },
   {
     slug: 'aplikacja-dla-myjni-recznej',
+    shots: ['ustawienia', 'karta', 'kalendarz'],
     nav: 'Aplikacja dla myjni ręcznej',
     title: 'Aplikacja dla myjni ręcznej – rezerwacje i stali klienci',
     description: 'Aplikacja dla myjni ręcznej: rezerwacje online, cennik mycia z woskiem i sealantem, przypomnienia dla stałych klientów i przychody w telefonie. 30 dni za darmo.',

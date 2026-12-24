@@ -5,7 +5,7 @@
 //   /prywatnosc/     → polityka prywatności studia
 //   /umow/?s=…       → stary format linku (zgodność)
 import { cpSync, mkdirSync, rmSync, writeFileSync, copyFileSync, existsSync, readFileSync } from 'node:fs';
-import { PAGES, renderPage, footerLinks, companyFooter, renderOpinie } from './site-pages.mjs';
+import { PAGES, renderPage, footerLinks, companyFooter, renderOpinie, ldGraph, faqFromLanding } from './site-pages.mjs';
 import { OPINIE } from '../site/opinie.mjs';
 
 const OUT = 'site-dist';
@@ -15,8 +15,11 @@ for (const p of ['assets', 'umow', 'zlecenie', 'prywatnosc', 'regulamin']) cpSyn
 if (existsSync('site/img')) cpSync('site/img', `${OUT}/img`, { recursive: true }); // obrazy strony głównej (WebP)
 for (const f of ['favicon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'logo.svg']) if (existsSync(`dist/${f}`)) copyFileSync(`dist/${f}`, `${OUT}/${f}`);
 // strona główna (z linkami do podstron w stopce) + podstrony SEO
+const landingSrc = readFileSync('site/index.html', 'utf8');
+const landingDesc = landingSrc.match(/<meta name="description" content="([^"]+)"/)[1];
 const landingHtml = (opinie = OPINIE) =>
-  readFileSync('site/index.html', 'utf8')
+  landingSrc
+    .replace('<!--LD-->', ldGraph({ url: 'https://detaildesk.pl/', description: landingDesc, faq: faqFromLanding(landingSrc) }))
     .replace('<!--SEO-LINKS-->', footerLinks(null))
     .replace('<!--FIRMA-->', companyFooter())
     .replace('<!--OPINIE-->\n', renderOpinie(opinie));
@@ -27,7 +30,7 @@ for (const p of PAGES) {
 }
 copyFileSync(`${OUT}/umow/index.html`, `${OUT}/404.html`); // detaildesk.pl/<slug> → formularz rezerwacji
 // przekierowanie do rejestracji z zachowaniem kodu polecającego (?ref= z adresu albo zapamiętany na tej stronie)
-writeFileSync(`${OUT}/rejestracja.html`, `<!doctype html><meta charset="utf-8"><script>var q=location.search;try{if(!/[?&]ref=/.test(q)){var v=JSON.parse(localStorage.getItem('dd-ref')||'null');if(v&&v.exp>Date.now())q='?ref='+encodeURIComponent(v.code)}}catch(e){}location.replace('https://app.detaildesk.pl/rejestracja/'+q)</script><a href="https://app.detaildesk.pl/rejestracja/">Załóż konto studia</a>`);
+writeFileSync(`${OUT}/rejestracja.html`, `<!doctype html><html lang="pl" style="background:#0e0f11"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Załóż konto studia – DetailDesk</title><script>var q=location.search;try{if(!/[?&]ref=/.test(q)){var v=JSON.parse(localStorage.getItem('dd-ref')||'null');if(v&&v.exp>Date.now())q='?ref='+encodeURIComponent(v.code)}}catch(e){}location.replace('https://app.detaildesk.pl/'+q+'#/rejestracja')</script><noscript><a href="https://app.detaildesk.pl/rejestracja/" style="color:#c9a45c">Załóż konto studia</a></noscript></html>`);
 mkdirSync(`${OUT}/rejestracja`);
 copyFileSync(`${OUT}/rejestracja.html`, `${OUT}/rejestracja/index.html`);
 writeFileSync(`${OUT}/CNAME`, 'detaildesk.pl\n');

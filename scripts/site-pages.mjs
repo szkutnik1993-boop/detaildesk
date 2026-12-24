@@ -2,11 +2,41 @@
 import { PAGES, CTA_URL, COMPANY } from '../site/pages.mjs';
 
 const SITE = 'https://detaildesk.pl';
+// zrzuty ekranów aplikacji (z makiet strony głównej, przykładowe dane) – scripts/make-site-shots.mjs
+export const SHOTS = {
+  kalendarz: ['Kalendarz', 'Kalendarz DetailDesk: wizyty z rezerwacji online w widoku miesiąca i dnia'],
+  zapytanie: ['Nowe zapytanie', 'Nowe zapytanie o rezerwację z proponowanymi terminami i ceną orientacyjną'],
+  gotowe: ['Auto gotowe', 'Zlecenie ze zdjęciami etapów pracy i przyciskiem „Auto gotowe”'],
+  protokol: ['Protokół przyjęcia', 'Protokół przyjęcia auta: pomiar grubości lakieru na 9 elementach i podpis klienta'],
+  karta: ['Karta auta', 'Karta auta: historia usług, użyta chemia i przypomnienie o serwisie powłoki'],
+  finanse: ['Finanse', 'Finanse studia: przychód miesiąca, wykres 12 miesięcy i nieopłacone wizyty'],
+  ustawienia: ['Cennik i formularz', 'Ustawienia cennika: usługi w formularzu rezerwacji, ceny i przypomnienia'],
+  formularz: ['Formularz klienta', 'Formularz rezerwacji online w telefonie klienta: wybór usługi z ceną'],
+};
+// FAQ do danych strukturalnych: pary [pytanie, odpowiedź] (tekst bez znaczników)
+const strip = (h) => h.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+export function faqFromLanding(html) {
+  return [...html.matchAll(/<details><summary>([\s\S]*?)<\/summary><div class="ans">([\s\S]*?)<\/div><\/details>/g)].map((m) => [strip(m[1]), strip(m[2])]);
+}
+export function faqFromPage(body) {
+  const i = body.indexOf('Najczęstsze pytania');
+  if (i < 0) return [];
+  return [...body.slice(i).split('<h2>')[0].matchAll(/<p><b>([\s\S]*?)<\/b>([\s\S]*?)<\/p>/g)].map((m) => [strip(m[1]), strip(m[2])]);
+}
+// JSON-LD: aplikacja + organizacja (+ FAQ, + okruszki)
+export function ldGraph({ url, description, faq = [], crumbs = null }) {
+  const org = { '@type': 'Organization', '@id': 'https://detaildesk.pl/#org', name: 'DetailDesk', url: 'https://detaildesk.pl/', logo: 'https://detaildesk.pl/icon-512.png', email: COMPANY.email, telephone: '+48 ' + COMPANY.phone, founder: { '@type': 'Person', name: COMPANY.name }, address: { '@type': 'PostalAddress', streetAddress: 'Arcelin 16B', postalCode: '09-100', addressLocality: 'Płońsk', addressCountry: 'PL' }, contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: COMPANY.email, telephone: '+48 ' + COMPANY.phone, availableLanguage: 'pl' } };
+  const app = { '@type': 'SoftwareApplication', '@id': 'https://detaildesk.pl/#app', name: 'DetailDesk', url: 'https://detaildesk.pl/', description, applicationCategory: 'BusinessApplication', applicationSubCategory: 'Rezerwacje i zarządzanie studiem detailingowym', operatingSystem: 'Web, iOS, Android', inLanguage: 'pl', image: 'https://detaildesk.pl/img/og-detaildesk.png', publisher: { '@id': 'https://detaildesk.pl/#org' }, offers: { '@type': 'Offer', price: '49.00', priceCurrency: 'PLN', url: 'https://detaildesk.pl/#cennik', availability: 'https://schema.org/InStock', description: 'Abonament miesięczny 49 zł (cena końcowa, zwolnienie z VAT). 30 dni za darmo, bez karty.', priceSpecification: { '@type': 'UnitPriceSpecification', price: '49.00', priceCurrency: 'PLN', unitText: 'miesiąc', billingDuration: 'P1M' } } };
+  const graph = [app, org];
+  if (faq.length) graph.push({ '@type': 'FAQPage', '@id': url + '#faq', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
+  if (crumbs) graph.push({ '@type': 'BreadcrumbList', itemListElement: crumbs.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) });
+  return '<script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c') + '</script>';
+}
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 // dane usługodawcy + kontakt (stopka)
 export const companyFooter = (c = COMPANY) =>
-  `<span class="company">© DetailDesk · <b>${esc(c.name)}</b>, ${esc(c.address)}${c.nip ? `, NIP: ${esc(c.nip)}` : ''} · Kontakt: <a href="mailto:${esc(c.email)}">${esc(c.email)}</a></span>`;
+  `<span class="company">© DetailDesk · <b>${esc(c.name)}</b>, ${esc(c.address)}${c.nip ? `, NIP: ${esc(c.nip)}` : ''} · Kontakt: <a href="mailto:${esc(c.email)}">${esc(c.email)}</a>${c.phone ? ` · tel. / WhatsApp: <a href="tel:+48${c.phone.replace(/\s/g, '')}">${esc(c.phone)}</a>` : ''}</span>`;
 
 // sekcja opinii – pusta lista = brak sekcji
 export function renderOpinie(list) {
@@ -54,6 +84,8 @@ b{color:var(--text)}
 .note{color:var(--muted);font-size:14px;margin:0 0 10px}
 .cta-box{background:var(--card);border:1px solid rgba(201,164,92,.5);border-radius:18px;padding:22px;margin:36px 0 10px}
 .cta-box h2{margin-top:0}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:30px 0 6px}.shots figure{margin:0;text-align:center}.shots img{display:block;width:100%;height:auto;border-radius:22px}.shots figcaption{font-size:14px;color:var(--text);font-weight:600;margin-top:8px}.shots small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+@media(max-width:560px){.shots{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.shots figcaption{font-size:12px}}
 .related{margin:30px 0 10px}.related ul{padding-left:18px;color:#d4d6d9}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding:22px 0 40px;margin-top:40px;display:flex;flex-direction:column;gap:10px}
 footer a{color:var(--muted)}.seo-links{line-height:1.9}.seo-links span{color:var(--text)}
@@ -82,16 +114,11 @@ export function renderPage(p) {
     <meta property="og:image" content="${SITE}/img/og-detaildesk.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <script type="application/ld+json">${JSON.stringify({
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'DetailDesk', item: `${SITE}/` },
-        { '@type': 'ListItem', position: 2, name: p.nav, item: url },
-      ],
-    })}</script>
+    ${ldGraph({ url, description: p.description, faq: faqFromPage(p.body), crumbs: [['DetailDesk', `${SITE}/`], [p.nav, url]] })}
     <style>${CSS}</style>
   </head>
   <body>
@@ -106,6 +133,7 @@ export function renderPage(p) {
           <a class="cta" href="${CTA_URL}">Wypróbuj 30 dni za darmo →</a>
           <p class="note">Bez karty płatniczej. Potem 49 zł / mies.</p>
           ${p.body.trim()}
+          ${p.shots ? `<div class="shots">${p.shots.map((k) => `<figure><img src="/img/ekrany/${k}.webp" width="480" height="990" loading="lazy" decoding="async" alt="${esc(SHOTS[k][1])} (przykładowe dane)" /><figcaption>${esc(SHOTS[k][0])}<small>przykładowe dane</small></figcaption></figure>`).join('')}</div>` : ''}
         </article>
         <section class="cta-box">
           <h2>Sprawdź DetailDesk w swoim studiu</h2>

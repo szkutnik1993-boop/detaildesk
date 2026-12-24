@@ -10,16 +10,22 @@ describe('SEO detaildesk.pl', () => {
 
   it('strona główna: tytuł, opis, kanoniczny adres, Open Graph', () => {
     expect(title(site)).toBe('DetailDesk – rezerwacje online i aplikacja dla studiów detailingowych');
-    expect(meta(site, 'description')).toBe('DetailDesk – rezerwacje online, kalendarz i protokół przyjęcia auta dla studiów detailingowych.');
+    expect(meta(site, 'description')).toBe('Program dla studia detailingowego: rezerwacje online z Twoim cennikiem, protokół przyjęcia z pomiarem lakieru, zdjęcia dla klienta. 30 dni za darmo, bez prowizji.');
     expect(site).toContain('<link rel="canonical" href="https://detaildesk.pl/" />');
     expect(site).toContain('<meta property="og:title"');
     expect(title(site).length).toBeLessThanOrEqual(70);
   });
 
-  it('dane strukturalne SoftwareApplication: poprawny JSON-LD, nazwa, cena 49 zł, opis', () => {
-    const json = site.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1];
-    const ld = JSON.parse(json);
-    expect(ld['@context']).toBe('https://schema.org');
+  it('dane strukturalne: SoftwareApplication + Organization + FAQPage ze wszystkich pytań FAQ', () => {
+    expect(site).toContain('<!--LD-->');
+    const doc = JSON.parse(ldGraph({ url: 'https://detaildesk.pl/', description: meta(site, 'description'), faq: faqFromLanding(site) }).match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    expect(doc['@context']).toBe('https://schema.org');
+    const g = doc['@graph'];
+    const ld = g.find((x) => x['@type'] === 'SoftwareApplication');
+    expect(g.find((x) => x['@type'] === 'Organization')).toMatchObject({ name: 'DetailDesk', email: 'kontakt@detaildesk.pl' });
+    const faq = g.find((x) => x['@type'] === 'FAQPage').mainEntity;
+    expect(faq.length).toBe((site.match(/<details>/g) || []).length);
+    for (const q of ['Jak zrezygnować?', 'Czy dostanę fakturę?', 'Jak przenieść klientów z Booksy albo Excela?', 'Czy może korzystać kilku pracowników?', 'Czy dane są bezpieczne?', 'Jak wysyłane są SMS-y?', 'Czy mogę pobierać zaliczki?']) expect(faq.map((x) => x.name)).toContain(q);
     expect(ld['@type']).toBe('SoftwareApplication');
     expect(ld.name).toBe('DetailDesk');
     expect(ld.description).toMatch(/rezerwacje online/);
@@ -46,7 +52,7 @@ describe('SEO detaildesk.pl', () => {
 });
 
 import { PAGES } from '../../site/pages.mjs';
-import { renderPage, footerLinks } from '../../scripts/site-pages.mjs';
+import { renderPage, footerLinks, ldGraph, faqFromLanding } from '../../scripts/site-pages.mjs';
 import { RESERVED_SLUGS } from './subscription.js';
 
 describe('podstrony SEO', () => {
@@ -65,7 +71,10 @@ describe('podstrony SEO', () => {
       expect((html.match(/<h1>/g) || []).length).toBe(1);
       expect(html).toContain('Wypróbuj 30 dni za darmo');
       expect(html).toContain(`<link rel="canonical" href="https://detaildesk.pl/${p.slug}/" />`);
-      expect(JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@type']).toBe('BreadcrumbList');
+      const g = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
+      expect(g.map((x) => x['@type'])).toEqual(['SoftwareApplication', 'Organization', 'FAQPage', 'BreadcrumbList']);
+      expect(g[2].mainEntity.length).toBeGreaterThanOrEqual(3);
+      expect((html.match(/<img src="\/img\/ekrany\/[a-z]+\.webp"[^>]+alt="[^"]{20,}\(przykładowe dane\)"/g) || []).length).toBe(3);
     });
   }
   it('stopka linkuje do wszystkich podstron; studio nie zajmie ich adresów', () => {
@@ -100,12 +109,13 @@ describe('strona główna: opinie i stopka', () => {
     expect(f).toContain('NIP: 9462612305');
     expect(companyFooter({ name: 'A', address: 'B', nip: '', email: 'x@y.pl' })).not.toContain('NIP');
     expect(companyFooter({ name: 'A', address: 'B', nip: '123', email: 'x@y.pl' })).toContain('NIP: 123');
-    expect(f).toContain('mailto:arccardetailing@gmail.com');
+    expect(f).toContain('mailto:kontakt@detaildesk.pl');
+    expect(f).toContain('tel:+48691192432');
   });
   it('strona główna ma znaczniki na stopkę i opinie, 2 przyciski CTA', () => {
     const site = read('site/index.html');
     expect(site).toContain('<!--FIRMA-->');
     expect(site).toContain('<!--OPINIE-->');
-    expect((site.match(/class="cta"/g) || []).length).toBe(2);
+    expect((site.match(/class="cta"/g) || []).length).toBe(3);
   });
 });

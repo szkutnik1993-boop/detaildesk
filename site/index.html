@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#0E0F11" />
     <meta name="color-scheme" content="dark" />
     <title>DetailDesk – rezerwacje online i aplikacja dla studiów detailingowych</title>
-    <meta name="description" content="DetailDesk – rezerwacje online, kalendarz i protokół przyjęcia auta dla studiów detailingowych." />
+    <meta name="description" content="Program dla studia detailingowego: rezerwacje online z Twoim cennikiem, protokół przyjęcia z pomiarem lakieru, zdjęcia dla klienta. 30 dni za darmo, bez prowizji." />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://detaildesk.pl/" />
     <meta property="og:type" content="website" />
@@ -14,42 +14,15 @@
     <meta property="og:site_name" content="DetailDesk" />
     <meta property="og:url" content="https://detaildesk.pl/" />
     <meta property="og:title" content="DetailDesk – rezerwacje online i aplikacja dla studiów detailingowych" />
-    <meta property="og:description" content="DetailDesk – rezerwacje online, kalendarz i protokół przyjęcia auta dla studiów detailingowych." />
+    <meta property="og:description" content="Program dla studia detailingowego: rezerwacje online z Twoim cennikiem, protokół przyjęcia z pomiarem lakieru, zdjęcia dla klienta. 30 dni za darmo, bez prowizji." />
     <meta property="og:image" content="https://detaildesk.pl/img/og-detaildesk.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="DetailDesk – logo" />
+    <meta property="og:image:alt" content="DetailDesk – aplikacja dla studia detailingowego na telefonie: kalendarz rezerwacji" />
     <meta name="twitter:card" content="summary_large_image" />
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "DetailDesk",
-        "url": "https://detaildesk.pl/",
-        "description": "DetailDesk – rezerwacje online, kalendarz i protokół przyjęcia auta dla studiów detailingowych.",
-        "applicationCategory": "BusinessApplication",
-        "applicationSubCategory": "Rezerwacje i zarządzanie studiem detailingowym",
-        "operatingSystem": "Web, iOS, Android",
-        "inLanguage": "pl",
-        "image": "https://detaildesk.pl/icon-512.png",
-        "offers": {
-          "@type": "Offer",
-          "price": "49.00",
-          "priceCurrency": "PLN",
-          "url": "https://detaildesk.pl/#cennik",
-          "availability": "https://schema.org/InStock",
-          "description": "Abonament miesięczny 49 zł (cena końcowa, zwolnienie z VAT). 30 dni za darmo, bez karty.",
-          "priceSpecification": {
-            "@type": "UnitPriceSpecification",
-            "price": "49.00",
-            "priceCurrency": "PLN",
-            "unitText": "miesiąc",
-            "billingDuration": "P1M"
-          }
-        }
-      }
-    </script>
+    <!--LD-->
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <script>document.documentElement.className += ' js';</script>
     <style>
@@ -118,6 +91,7 @@
 
       /* ---------- HERO ---------- */
       .hero { padding: 26px 0 40px; display: grid; grid-template-columns: 1.15fr .85fr; gap: 40px; align-items: center; }
+      .hero { overflow-x: clip; }
       .hero-phone { position: relative; display: grid; justify-items: center; }
       .glow { position: absolute; left: 50%; top: 50%; width: min(560px, 100vw); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, rgba(201,164,92,.34), rgba(201,164,92,.1) 55%, transparent 72%); pointer-events: none; }
       .dots { display: flex; gap: 2px; justify-content: center; margin-top: 12px; position: relative; }
@@ -263,31 +237,74 @@
       .sig { height: 34px; border-bottom: 1px dashed var(--muted); position: relative; margin-top: 4px; }
       .sig svg { position: absolute; left: 10px; bottom: 2px; }
 
-      /* ---------- kalkulator ---------- */
-      .calc { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 24px; margin-top: 24px; }
-      .field { margin-bottom: 22px; }
-      .field .lbl { font-size: 15px; margin-bottom: 10px; }
-      .field label { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; margin-bottom: 10px; }
-      .field label output { color: var(--gold); font-weight: 800; font-size: 18px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-      input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 6px; background: linear-gradient(90deg, var(--gold) var(--fill, 50%), #2c2f34 var(--fill, 50%)); outline: none; margin: 10px 0; }
-      input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: var(--gold); border: 4px solid #17130b; box-shadow: 0 0 0 1px var(--gold); cursor: pointer; }
-      input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: var(--gold); border: 4px solid #17130b; cursor: pointer; }
-      input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(201,164,92,.4); }
-      .seg { display: flex; gap: 6px; flex-wrap: wrap; }
-      .seg button { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 8px 12px; cursor: pointer; font-size: 13px; }
-      .seg button[aria-pressed=true] { border-color: var(--gold); color: var(--gold); background: var(--goldsoft); }
-      .cmp-row { margin-bottom: 16px; }
-      .cmp-row .lbl { display: flex; justify-content: space-between; font-size: 15px; margin-bottom: 6px; }
-      .cmp-row .lbl strong { font-variant-numeric: tabular-nums; }
-      .cmp-bar { height: 14px; border-radius: 7px; background: #24272b; overflow: hidden; }
-      .cmp-bar i { display: block; height: 100%; border-radius: 7px; background: #8a8f97; transition: width .5s cubic-bezier(.2,.8,.2,1); }
-      .cmp-row.dd .cmp-bar i { background: var(--gold); }
-      .vatl { color: var(--muted); font-size: 12px; font-weight: 400; }
-      .save { border-top: 1px solid var(--line); padding-top: 16px; margin-top: 6px; }
-      .save big { display: block; font-size: clamp(30px, 5vw, 42px); font-weight: 800; color: var(--gold); line-height: 1.1; font-variant-numeric: tabular-nums; }
-      .save small { color: var(--muted); }
+      /* ---------- menu ---------- */
+      .nav { display: flex; align-items: center; gap: 22px; font-size: 15px; }
+      .nav a { text-decoration: none; color: #d4d6d9; white-space: nowrap; }
+      .nav a:hover { color: var(--gold); }
+      .nav .login { color: var(--muted); }
+      .btn-try { background: var(--gold); color: #17130b !important; font-weight: 700; padding: 10px 16px; border-radius: 12px; }
+      .burger { display: none; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 12px; background: none; cursor: pointer; padding: 0; place-content: center; gap: 5px; }
+      .burger span { display: block; width: 20px; height: 2px; background: var(--text); border-radius: 2px; transition: transform .25s, opacity .25s; }
+      .top.open .burger span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+      .top.open .burger span:nth-child(2) { opacity: 0; }
+      .top.open .burger span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+      .micro { color: var(--muted); font-size: 14px; margin-top: 14px; }
+      .founders { margin: 14px 0 0; display: inline-block; font-size: 14px; color: #e9dcc0; background: var(--goldsoft); border: 1px solid rgba(201,164,92,.45); border-radius: 12px; padding: 9px 13px; }
+      .founders b { color: var(--gold2); }
+      .founders[hidden] { display: none; }
+      .by { display: flex; align-items: center; gap: 10px; margin-top: 16px; color: var(--gold); font-size: 14px; font-weight: 600; text-decoration: none; width: fit-content; }
+      .by i { width: 22px; height: 1px; background: var(--gold); }
+      .sample { text-align: center; color: #7d828a; font-size: 12px; letter-spacing: .5px; margin: 10px 0 0; }
+      /* ---------- protokół ---------- */
+      .rysa { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 40px; align-items: center; }
+      .ticks { list-style: none; padding: 0; margin: 8px 0 22px; display: grid; gap: 12px; }
+      .ticks li { position: relative; padding-left: 32px; color: var(--muted); font-size: 16px; }
+      .ticks li b { color: var(--text); }
+      .ticks li::before { content: '✓'; position: absolute; left: 0; top: 1px; width: 22px; height: 22px; border-radius: 50%; background: var(--goldsoft); color: var(--gold); display: grid; place-items: center; font-size: 12px; font-weight: 800; }
+      .more { display: inline-block; margin-top: 16px; color: var(--gold); font-weight: 700; text-decoration: none; }
+      .rysa-phone { margin: 0; display: grid; justify-items: center; }
+      /* ---------- porównanie ---------- */
+      .cmp-wrap { margin-top: 24px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
+      .cmp { width: 100%; border-collapse: collapse; font-size: 15px; }
+      .cmp th, .cmp td { padding: 14px 16px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+      .cmp tbody tr:last-child > * { border-bottom: 0; }
+      .cmp thead th { font-size: 14px; color: var(--muted); font-weight: 700; }
+      .cmp thead th.dd { color: var(--gold); font-size: 16px; }
+      .cmp tbody th { font-weight: 600; width: 26%; }
+      .cmp td { color: #d4d6d9; width: 24.6%; }
+      .cmp td.dd { background: rgba(201,164,92,.07); }
+      .cmp small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+      .cmp .y, .cmp .n { font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+      .cmp .y { color: var(--ok); } .cmp .y::before { content: '✓'; }
+      .cmp .n { color: #8a8f97; } .cmp .n::before { content: '–'; }
       .fine { color: var(--muted); font-size: 12px; margin-top: 14px; line-height: 1.5; }
       .fine a { color: var(--muted); }
+      /* ---------- kto za tym stoi ---------- */
+      .kto { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 36px; align-items: center; }
+      .kto-img { margin: 0; }
+      .kto-img img { display: block; width: 100%; height: auto; border-radius: 20px; border: 1px solid var(--line); }
+      .kto-img figcaption { color: var(--muted); font-size: 13px; margin-top: 8px; }
+      .kto blockquote { margin: 6px 0 14px; font-size: 19px; line-height: 1.55; color: #e4e5e7; border-left: 2px solid var(--gold); padding-left: 18px; }
+      .sign { color: var(--gold); font-weight: 700; margin: 0; padding-left: 20px; }
+      /* ---------- kontakt + pasek mobilny ---------- */
+      .contact { margin-top: 34px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 22px; color: var(--muted); }
+      .contact p { flex-basis: 100%; margin: 0; }
+      .contact a { color: var(--text); font-weight: 600; }
+      .mbar { display: none; }
+
+      /* ---------- w cenie abonamentu ---------- */
+      .wc-band { position: relative; border-radius: 22px; overflow: hidden; border: 1px solid var(--line); background: #08090a; }
+      .wc-band img { display: block; width: 100%; height: clamp(220px, 34vw, 360px); object-fit: cover; opacity: .9; }
+      .wc-band::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14,15,17,0) 30%, rgba(14,15,17,.92) 100%); pointer-events: none; }
+      .wc-head { position: absolute; left: 28px; right: 28px; bottom: 22px; z-index: 1; }
+      .wc-head h2 { margin: 0; }
+      .wc-list { list-style: none; margin: 26px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 28px; }
+      .wc-list li { display: flex; align-items: center; gap: 14px; padding: 18px 0; border-bottom: 1px solid var(--line); font-weight: 700; font-size: 16px; line-height: 1.35; }
+      .wc-list li i { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--gold); background: var(--goldsoft); display: grid; place-items: center; }
+      .wc-list li i::before { content: ''; width: 9px; height: 5px; border: solid var(--gold); border-width: 0 0 2px 2px; transform: translateY(-1px) rotate(-45deg); }
+      .js .wc-list li.rv { transform: translateY(12px); }
+      .js .wc-list li.rv.in { transform: none; }
+      .wc-cta { text-align: center; margin-top: 30px; }
 
       /* ---------- cennik ---------- */
       .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; align-items: stretch; margin-top: 24px; }
@@ -334,8 +351,40 @@
       .js .rv { opacity: 0; transform: translateY(26px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.8,.2,1); transition-delay: var(--d, 0s); }
       .js .rv.in { opacity: 1; transform: none; }
 
+      @media (min-width: 861px) and (max-width: 1000px) { .wc-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
       @media (max-width: 860px) {
-        .hero, .split, .calc { grid-template-columns: 1fr; }
+        .hero, .split, .rysa, .kto { grid-template-columns: 1fr; }
+        .wc-list { grid-template-columns: 1fr; }
+        .wc-list li { padding: 15px 0; }
+        .wc-band { border: 0; background: none; border-radius: 0; overflow: visible; }
+        .wc-band img { height: 190px; border-radius: 18px; border: 1px solid var(--line); }
+        .wc-band::after { display: none; }
+        .wc-head { position: static; margin-top: 22px; }
+        .rysa, .kto { gap: 24px; }
+        .burger { display: grid; }
+        .nav { display: none; position: absolute; top: 100%; left: -20px; right: -20px; flex-direction: column; align-items: stretch; gap: 0; padding: 6px 20px 18px; background: #111214; border-bottom: 1px solid var(--line); box-shadow: 0 20px 40px rgba(0,0,0,.5); }
+        .top.open .nav { display: flex; }
+        .nav a { padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 17px; }
+        .nav .login { border: 0; }
+        .nav .btn-try { margin-top: 12px; text-align: center; border: 0; padding: 14px; }
+        .cmp-wrap { border: 0; background: none; }
+        .cmp thead { display: none; }
+        .cmp, .cmp tbody, .cmp tr, .cmp th, .cmp td { display: block; width: auto; }
+        .cmp tr { background: var(--card); border: 1px solid var(--line); border-radius: 16px; margin-bottom: 10px; overflow: hidden; }
+        .cmp tbody th { width: auto; padding: 12px 14px 8px; border: 0; font-size: 16px; }
+        .cmp td:nth-of-type(3) { min-height: 58px; }
+        .cmp td { position: relative; padding: 9px 14px 9px 136px; border-bottom: 0; border-top: 1px solid var(--line); }
+        .cmp td::before { position: absolute; left: 14px; top: 10px; width: 112px; color: var(--muted); font-size: 13px; font-weight: 600; }
+        .cmp td br { display: none; }
+        .cmp td:nth-of-type(1)::before { content: 'DetailDesk'; color: var(--gold); }
+        .cmp td:nth-of-type(2)::before { content: 'Booksy'; }
+        .cmp td:nth-of-type(3)::before { content: 'Zeszyt + Messenger'; }
+        .mbar { display: flex; gap: 10px; position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 20; transform: translateY(160%); transition: transform .35s ease; }
+        .mbar.show { transform: none; }
+        .mbar a { display: grid; place-items: center; height: 54px; border-radius: 16px; text-decoration: none; font-weight: 800; box-shadow: 0 12px 30px rgba(0,0,0,.55); }
+        .mbar-wa { width: 54px; flex: none; background: #1f2a22; color: #6fdc8c; border: 1px solid rgba(95,191,122,.5); }
+        .mbar-cta { flex: 1; background: var(--gold); color: #17130b; font-size: 17px; }
+        footer { padding-bottom: 96px; }
         .hero { gap: 18px; text-align: left; }
         .stats { grid-template-columns: repeat(2, 1fr); }
         .stage { grid-template-columns: 1fr; justify-items: center; gap: 6px; }
@@ -365,7 +414,12 @@
     <div class="wrap">
       <header class="top">
         <a class="brand" href="/" aria-label="DetailDesk – strona główna"><img src="/logo.svg" width="175" height="30" alt="DetailDesk" /></a>
-        <a class="login" href="https://app.detaildesk.pl/">Zaloguj się</a>
+        <nav class="nav" id="menu" aria-label="Menu">
+          <a href="#funkcje">Funkcje</a><a href="#cennik">Cennik</a><a href="#faq">FAQ</a><a href="#kontakt">Kontakt</a>
+          <a class="login" href="https://app.detaildesk.pl/">Zaloguj się</a>
+          <a class="btn-try" href="https://app.detaildesk.pl/rejestracja/">Wypróbuj za darmo</a>
+        </nav>
+        <button type="button" class="burger" data-burger aria-controls="menu" aria-expanded="false" aria-label="Otwórz menu"><span></span><span></span><span></span></button>
       </header>
 
       <!-- 1. HERO -->
@@ -373,9 +427,11 @@
         <div>
           <p class="kicker">Aplikacja dla studiów detailingu</p>
           <h1 id="h1">Klienci rezerwują sami.<br /><em>Ty robisz auta.</em></h1>
-          <p class="lead">Własny link do rezerwacji z Twoim cennikiem, protokół przyjęcia z pomiarem lakieru i podpisem, zdjęcia z etapów pracy dla klienta i „Auto gotowe” jednym kliknięciem.</p>
+          <p class="lead">Rezerwacje z Twoim cennikiem, protokół przyjęcia z pomiarem lakieru i zdjęcia postępu dla klienta – w telefonie.</p>
           <a class="cta" href="https://app.detaildesk.pl/rejestracja/">Wypróbuj 30 dni za darmo →</a>
-          <div class="note">Bez karty płatniczej. Działa na iPhonie i Androidzie.</div>
+          <div class="micro">Bez karty · Bez umowy · Konfiguracja w 5 minut</div>
+          <p class="founders" data-founders hidden>Oferta założycielska: <b>29 zł/mies. na zawsze</b> – <span data-founders-txt></span></p>
+          <a class="by" href="#kto"><i aria-hidden="true"></i>Zrobione przez detailera dla detailerów</a>
         </div>
         <div class="hero-phone">
           <div class="glow" aria-hidden="true"></div>
@@ -420,6 +476,7 @@
               </div>
             </div>
           </div>
+          <p class="sample">Przykładowe dane</p>
           <div class="dots" role="group" aria-label="Ekrany aplikacji">
             <button type="button" class="on" aria-label="Kalendarz"></button><button type="button" aria-label="Rezerwacja"></button><button type="button" aria-label="Auto gotowe"></button>
           </div>
@@ -435,7 +492,7 @@
       </div>
 
       <!-- 5. WSZYSTKO W TELEFONIE: karuzela ekranów + funkcje -->
-      <section aria-labelledby="fun-h">
+      <section id="funkcje" aria-labelledby="fun-h">
         <div class="car-head rv">
           <div>
             <p class="kicker">Wszystko w telefonie</p>
@@ -515,6 +572,7 @@
             <figcaption>Ustawienia<span>Twój cennik, logo i link – usługi dodajesz, ukrywasz i ustawiasz w kolejności.</span></figcaption>
           </figure>
         </div>
+        <p class="sample">Ekrany aplikacji na przykładowych danych</p>
         <div class="cdots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div>
         <div class="grid">
           <div class="card rv"><h3>Rezerwacje online</h3><p>Link <b>detaildesk.pl/twoje-studio</b> – klient wybiera usługi, widzi cenę orientacyjną i proponuje terminy.</p></div>
@@ -593,6 +651,7 @@
             </div>
           </div>
         </div>
+        <p class="sample">Demo na przykładowych danych</p>
         <ol class="how rv">
           <li data-how>Klient wybiera usługę i termin</li>
           <li data-how>Dostajesz powiadomienie</li>
@@ -626,50 +685,89 @@
         </div>
       </section>
 
-      <!-- 7. KALKULATOR -->
-      <section aria-labelledby="calc-h">
+      <!-- PROTOKÓŁ: rysa po detailingu -->
+      <section id="protokol" aria-labelledby="rysa-h">
+        <div class="rysa">
+          <div class="rv">
+            <p class="kicker">Protokół przyjęcia</p>
+            <h2 id="rysa-h">Rysa po detailingu? <em>Masz zdjęcie, pomiar lakieru i podpis klienta z dnia przyjęcia.</em></h2>
+            <ul class="ticks">
+              <li><b>Zdjęcia uszkodzeń z datą</b> – robisz je telefonem przy aucie, z opisem miejsca.</li>
+              <li><b>Pomiar lakieru na 9 elementach</b> – od razu widać element po lakierowaniu albo cienki lakier przed korektą.</li>
+              <li><b>Podpis klienta palcem</b> na ekranie i PDF protokołu w jego skrzynce, zanim zaczniesz pracę.</li>
+            </ul>
+            <p class="lead" style="margin-bottom:0">Kiedy przy odbiorze padnie „tej rysy wcześniej nie było”, otwierasz protokół, a nie zaczynasz kłótni.</p>
+            <a class="more" href="/protokol-przyjecia-auta/">Jak działa protokół przyjęcia →</a>
+          </div>
+          <figure class="rysa-phone rv" style="--d:.1s">
+            <div class="phone" role="img" aria-label="Protokół przyjęcia w DetailDesk: pomiar lakieru i podpis klienta (przykładowe dane)"><div class="screen" aria-hidden="true"><div class="scr on">
+              <div class="s-h">Protokół</div><p class="s-sub">BMW X5 · przebieg 84 200 km · 9.12.2026</p>
+              <svg class="car-svg" width="150" height="190" viewBox="0 0 150 190" aria-hidden="true">
+                <rect x="35" y="10" width="80" height="170" rx="30" fill="#1d2024" stroke="#3a3d42"/>
+                <rect x="45" y="48" width="60" height="26" rx="8" fill="#2a2f36"/><rect x="45" y="120" width="60" height="22" rx="8" fill="#2a2f36"/>
+                <g font-size="9" font-family="system-ui" text-anchor="middle" font-weight="700">
+                  <g fill="#c9a45c"><text x="75" y="34">112</text><text x="75" y="100">108</text><text x="75" y="165">118</text><text x="22" y="60">105</text><text x="128" y="60">110</text><text x="22" y="140">114</text><text x="22" y="100">109</text><text x="128" y="100">121</text></g>
+                  <text x="128" y="140" fill="#e8974a">312</text>
+                </g>
+              </svg>
+              <div class="s-card" style="border-color:rgba(232,151,74,.5)"><div class="s-t" style="color:var(--warn)">312 µm · tylny prawy błotnik</div><div class="s-m">prawdopodobnie lakierowany</div></div>
+              <div class="photos"><i></i><i></i><i></i></div>
+              <div class="s-m">Podpis klienta</div>
+              <div class="sig"><svg width="120" height="30" viewBox="0 0 120 30"><path d="M4 22c10-18 16-18 14 0s12-16 20-6 8 8 16-4 10 10 22 0 14-4 40-6" fill="none" stroke="#f2f2f0" stroke-width="2" stroke-linecap="round"/></svg></div>
+            </div></div></div>
+            <figcaption class="sample">Przykładowe dane</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- PORÓWNANIE -->
+      <section id="porownanie" aria-labelledby="cmp-h">
         <div class="rv">
-          <p class="kicker">Kalkulator</p>
-          <h2 id="calc-h">Ile tracisz na <em>Booksy</em>?</h2>
-          <p class="lead">Booksy pobiera abonament i prowizję od pierwszej wizyty każdego nowego klienta z Boost – obie kwoty plus 23% VAT. W DetailDesk płacisz stałe 49 zł – bez prowizji. Porównanie w kwotach brutto.</p>
+          <p class="kicker">Porównanie</p>
+          <h2 id="cmp-h">DetailDesk, Booksy czy <em>zeszyt i Messenger?</em></h2>
+          <p class="lead">Każde rozwiązanie ma swoje plusy. Zobacz, co dostajesz i ile za to płacisz.</p>
         </div>
-        <div class="calc rv" style="--d:.1s">
-          <div>
-            <div class="field">
-              <label for="c-n">Nowi klienci z Booksy Boost / mies. <output id="o-n">6</output></label>
-              <input id="c-n" type="range" min="0" max="40" step="1" value="6" />
-            </div>
-            <div class="field">
-              <label for="c-p">Średnia cena usługi (dla klienta) <output id="o-p">400 zł</output></label>
-              <input id="c-p" type="range" min="50" max="3000" step="50" value="400" />
-            </div>
-            <div class="field">
-              <div class="lbl" id="c-b">Prowizja Boost</div>
-              <div class="seg" role="group" aria-labelledby="c-b">
-                <button type="button" data-rate="0.45" aria-pressed="true">45% – umowa bezterminowa</button>
-                <button type="button" data-rate="0.35" aria-pressed="false">35% – umowa na 12 mies.</button>
-              </div>
-            </div>
-          </div>
-          <div aria-live="polite">
-            <div class="cmp-row">
-              <div class="lbl"><span>Booksy <small class="vatl">brutto</small></span><strong id="r-b">1506,75 zł</strong></div>
-              <div class="cmp-bar"><i id="b-b" style="width:100%"></i></div>
-              <div class="fine" style="margin-top:6px" id="r-b-d">178,35 zł abonament + 1328,40 zł prowizji Boost (z VAT)</div>
-            </div>
-            <div class="cmp-row dd">
-              <div class="lbl"><span>DetailDesk <small class="vatl">brutto</small></span><strong>49,00 zł</strong></div>
-              <div class="fine" style="margin:0 0 6px">cena końcowa – zwolnienie z VAT, bez prowizji</div>
-              <div class="cmp-bar"><i id="b-d" style="width:4%"></i></div>
-            </div>
-            <div class="save">
-              <small>Zostaje w Twojej kieszeni</small>
-              <big><span id="r-m">1457,75 zł</span> / mies.</big>
-              <small>czyli <b id="r-y" style="color:var(--text)">17 493,00 zł</b> rocznie</small>
-            </div>
+        <div class="cmp-wrap rv" style="--d:.1s">
+          <table class="cmp">
+            <thead><tr><th scope="col"><span class="sr">Cecha</span></th><th scope="col" class="dd">DetailDesk</th><th scope="col">Booksy</th><th scope="col">Zeszyt + Messenger</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Abonament</th><td class="dd"><b>49 zł/mies.</b> cena końcowa<br /><small>29 zł w ofercie założycielskiej</small></td><td>145 zł netto/mies.<br /><small>178,35 zł brutto</small></td><td>0 zł</td></tr>
+              <tr><th scope="row">Prowizje</th><td class="dd"><b>brak</b></td><td>Boost: 45% pierwszej wizyty nowego klienta + VAT<br /><small>35% przy umowie na 12 mies.</small></td><td>brak</td></tr>
+              <tr><th scope="row">Rezerwacje online z Twoim cennikiem</th><td class="dd"><span class="y">tak</span><small>wielkość auta, stan lakieru</small></td><td><span class="y">tak</span></td><td><span class="n">nie</span><small>wiadomości i telefony</small></td></tr>
+              <tr><th scope="row">Nowi klienci z katalogu</th><td class="dd"><span class="n">nie</span><small>link dajesz sam: Instagram, Google</small></td><td><span class="y">tak</span><small>płatne prowizją Boost</small></td><td><span class="n">nie</span></td></tr>
+              <tr><th scope="row">Protokół przyjęcia z pomiarem lakieru</th><td class="dd"><span class="y">tak</span><small>zdjęcia, pomiar, podpis, PDF</small></td><td><span class="n">nie</span></td><td><span class="n">nie</span><small>kartka, jeśli w ogóle</small></td></tr>
+              <tr><th scope="row">Postęp prac dla klienta</th><td class="dd"><span class="y">tak</span><small>zdjęcia etapów i e-mail „Auto gotowe”</small></td><td><span class="n">nie</span></td><td>ręcznie<small>zdjęcia wysyłane na Messengerze</small></td></tr>
+              <tr><th scope="row">Umowa</th><td class="dd">bez umowy<small>rezygnujesz, kiedy chcesz</small></td><td>bezterminowa lub na 12 mies.</td><td>–</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="fine">Ceny Booksy wg cennika z 3.12.2026 – sprawdź aktualne: <a href="https://biz.booksy.com/pl-pl/cennik" rel="noopener nofollow">biz.booksy.com/pl-pl/cennik</a>. Abonament Booksy za pierwsze konto; prowizja Boost jest jednorazowa, od pierwszej wizyty nowego klienta pozyskanego przez Boost. DetailDesk: 49 zł to cena końcowa (zwolnienie z VAT, art. 113 ust. 1).</p>
+      </section>
+
+      <!-- W CENIE ABONAMENTU -->
+      <section id="w-cenie" aria-labelledby="wc-h">
+        <div class="wc-band rv">
+          <img src="/img/lampa-pas.webp" srcset="/img/lampa-pas-600.webp 600w, /img/lampa-pas.webp 840w" sizes="(max-width: 1080px) calc(100vw - 40px), 1040px" width="840" height="385" loading="lazy" decoding="async" alt="Czarny lakier po korekcie w świetle lampy inspekcyjnej – realizacja ARC Detailing" />
+          <div class="wc-head">
+            <p class="kicker">W cenie abonamentu</p>
+            <h2 id="wc-h">Wszystko w jednej cenie. <em>Bez prowizji, bez dopłat.</em></h2>
           </div>
         </div>
-        <p class="fine"><b style="color:var(--text)">Ceny Booksy wg cennika z 3.12.2026, sprawdź aktualne: <a href="https://biz.booksy.com/pl-pl/cennik" rel="noopener nofollow">biz.booksy.com/pl-pl/cennik</a>.</b> Wszystkie kwoty brutto. Booksy: abonament 145 zł netto + 23% VAT = 178,35 zł/mies. za pierwsze konto oraz jednorazowa prowizja Boost – 45% wartości pierwszej wizyty nowego klienta z Boost (35% przy umowie na 12 miesięcy) + 23% VAT. Bez opłat za kolejnych pracowników i płatności online. DetailDesk: 49 zł to cena końcowa (zwolnienie z VAT, art. 113 ust. 1). Kalkulator jest poglądowy.</p>
+        <ul class="wc-list">
+          <li class="rv" style="--d:0s"><i aria-hidden="true"></i>Nielimitowane rezerwacje online</li>
+          <li class="rv" style="--d:0.06s"><i aria-hidden="true"></i>Twój link z cennikiem studia</li>
+          <li class="rv" style="--d:0.12s"><i aria-hidden="true"></i>Kalendarz z dostępnością</li>
+          <li class="rv" style="--d:0s"><i aria-hidden="true"></i>Wyceny w kilka sekund</li>
+          <li class="rv" style="--d:0.06s"><i aria-hidden="true"></i>Protokół przyjęcia z pomiarem lakieru i podpisem</li>
+          <li class="rv" style="--d:0.12s"><i aria-hidden="true"></i>Zdjęcia etapów dla klienta</li>
+          <li class="rv" style="--d:0s"><i aria-hidden="true"></i>„Auto gotowe” jednym kliknięciem</li>
+          <li class="rv" style="--d:0.06s"><i aria-hidden="true"></i>Przypomnienia i potwierdzenia dla klientów</li>
+          <li class="rv" style="--d:0.12s"><i aria-hidden="true"></i>Baza aut i klientów</li>
+          <li class="rv" style="--d:0s"><i aria-hidden="true"></i>Finanse i eksport do CSV</li>
+          <li class="rv" style="--d:0.06s"><i aria-hidden="true"></i>Działa na iPhonie i Androidzie</li>
+          <li class="rv" style="--d:0.12s"><i aria-hidden="true"></i>0 zł prowizji od wizyt</li>
+        </ul>
+        <div class="wc-cta rv"><a class="cta" href="https://app.detaildesk.pl/rejestracja/">Wypróbuj 30 dni za darmo →</a></div>
       </section>
 
       <!-- CENNIK -->
@@ -704,8 +802,24 @@
         <p class="vat">Cena końcowa, zwolnienie z VAT (art. 113 ust. 1)</p>
       </section>
 
+      <!-- KTO ZA TYM STOI -->
+      <section id="kto" aria-labelledby="kto-h">
+        <div class="kto rv">
+          <figure class="kto-img">
+            <img src="/img/auto-po-600.webp" width="600" height="450" loading="lazy" decoding="async" alt="Granatowy lakier po korekcie w ARC Detailing – głęboki połysk" />
+            <figcaption>Korekta lakieru w ARC Detailing</figcaption>
+          </figure>
+          <div>
+            <p class="kicker">Kto za tym stoi</p>
+            <h2 id="kto-h">Zrobione przez detailera <em>dla detailerów</em></h2>
+            <blockquote>„Prowadzę studio ARC Detailing pod Płońskiem. DetailDesk zbudowałem, bo miałem dość zapytań z Messengera, zeszytu przy kasie i sporów o rysę przy odbiorze. Używam go codziennie u siebie.”</blockquote>
+            <p class="sign">Tomasz, ARC Detailing</p>
+          </div>
+        </div>
+      </section>
+
       <!-- 8. FAQ -->
-      <section aria-labelledby="faq-h">
+      <section id="faq" aria-labelledby="faq-h">
         <p class="kicker rv">FAQ</p>
         <h2 id="faq-h" class="rv">Najczęstsze pytania</h2>
         <div class="faq rv">
@@ -714,21 +828,37 @@
           <details><summary>Czy klient może zarezerwować termin bez mojej zgody?</summary><div class="ans">Nie. Klient proponuje terminy, a Ty potwierdzasz jeden z nich albo wpisujesz własny. Dopiero wtedy klient dostaje e-mail z potwierdzeniem i plikiem do kalendarza.</div></details>
           <details><summary>Co się stanie po 30 dniach?</summary><div class="ans">Jeśli nie opłacisz abonamentu, konto przechodzi w tryb tylko do odczytu, a formularz pokazuje klientom, że rezerwacje są chwilowo niedostępne. Dane nie przepadają i w każdej chwili możesz je wyeksportować. Przypomnimy Ci o końcu okresu próbnego 7 dni i 1 dzień wcześniej.</div></details>
           <details><summary>Czy pobieracie prowizję od rezerwacji?</summary><div class="ans">Nie. Płacisz stały abonament – 49 zł miesięcznie, a dla pierwszych 10 studiów 29 zł/mies., dopóki korzystasz. Bez prowizji od wizyt i bez umowy na rok.</div></details>
-          <details><summary>Gdzie są moje dane i dane klientów?</summary><div class="ans">Na serwerach w UE. Dane każdego studia są oddzielone od pozostałych na poziomie bazy danych. Szczegóły znajdziesz w <a href="/prywatnosc/">polityce prywatności</a> i <a href="/regulamin/">regulaminie</a> z umową powierzenia danych.</div></details>
+          <details><summary>Jak zrezygnować?</summary><div class="ans">Piszesz na <a href="mailto:kontakt@detaildesk.pl">kontakt@detaildesk.pl</a> albo usuwasz konto w aplikacji. Abonament kończy się z końcem opłaconego miesiąca – bez okresu wypowiedzenia i bez kar. Wcześniej możesz wyeksportować swoje dane do pliku.</div></details>
+          <details><summary>Czy dostanę fakturę?</summary><div class="ans">Tak. Fakturę za abonament dostajesz e-mailem, płacisz przelewem w ciągu 7 dni. Kwota jest końcowa – DetailDesk korzysta ze zwolnienia z VAT, więc na fakturze nie ma VAT do odliczenia.</div></details>
+          <details><summary>Jak przenieść klientów z Booksy albo Excela?</summary><div class="ans">Automatycznego importu jeszcze nie ma – jest w planach. Na razie auta i klientów dodajesz ręcznie albo przy pierwszej wizycie: karta auta tworzy się sama przy przyjęciu. Po kilku tygodniach masz w telefonie bazę stałych klientów z historią usług.</div></details>
+          <details><summary>Czy może korzystać kilku pracowników?</summary><div class="ans">Konto jest jedno na studio, ale możesz się na nie zalogować na kilku telefonach – wszyscy widzą ten sam kalendarz i te same zlecenia. Osobne konta i uprawnienia dla pracowników są w planach.</div></details>
+          <details><summary>Jak wysyłane są SMS-y?</summary><div class="ans">DetailDesk nie wysyła SMS-ów przez bramkę. Przycisk „Wyślij SMS” otwiera aplikację wiadomości w Twoim telefonie z gotową treścią – SMS idzie z Twojego numeru, w ramach Twojego abonamentu, a klient może po prostu odpisać. Potwierdzenie terminu, przypomnienie dzień przed wizytą i „Auto gotowe” system wysyła sam, e-mailem.</div></details>
+          <details><summary>Czy mogę pobierać zaliczki?</summary><div class="ans">Płatności zaliczek online jeszcze nie ma – są w planach. Jeśli bierzesz zaliczkę, ustalasz ją z klientem jak dotąd, np. przelewem lub BLIK-iem.</div></details>
+          <details><summary>Czy dane są bezpieczne?</summary><div class="ans">Dane leżą na serwerach w UE, a dane każdego studia są oddzielone od pozostałych na poziomie bazy danych. Połączenie jest szyfrowane, logujesz się kodem z e-maila (bez haseł do wycieku), a dane możesz w każdej chwili wyeksportować. Szczegóły: <a href="/prywatnosc/">polityka prywatności</a> i <a href="/regulamin/">regulamin</a> z umową powierzenia danych.</div></details>
+          <details><summary>Jak się z Wami skontaktować?</summary><div class="ans">Napisz na <a href="mailto:kontakt@detaildesk.pl">kontakt@detaildesk.pl</a>, na <a href="https://wa.me/48691192432" rel="noopener">WhatsApp</a> albo zadzwoń: <a href="tel:+48691192432">691 192 432</a>. Odpowiadam osobiście.</div></details>
         </div>
       </section>
 
-      <section class="final rv">
-        <h2>Ogarnij studio <em>w telefonie</em></h2>
+      <section class="final rv" id="kontakt" aria-labelledby="final-h">
+        <h2 id="final-h">Ogarnij studio <em>w telefonie</em></h2>
         <a class="cta" href="https://app.detaildesk.pl/rejestracja/">Wypróbuj 30 dni za darmo →</a>
-        <div class="note">Bez karty płatniczej. Potem 49 zł / mies.</div>
+        <div class="note">Bez karty · Bez umowy · Potem 49 zł / mies.</div>
+        <div class="contact">
+          <p>Masz pytanie przed startem?</p>
+          <a href="mailto:kontakt@detaildesk.pl">kontakt@detaildesk.pl</a><a href="https://wa.me/48691192432" rel="noopener">WhatsApp</a><a href="tel:+48691192432">Zadzwoń: 691 192 432</a>
+        </div>
       </section>
 
       <footer>
         <!--SEO-LINKS-->
         <!--FIRMA-->
+        <span>Telefon / WhatsApp: <a href="tel:+48691192432">691 192 432</a> · <a href="https://wa.me/48691192432" rel="noopener">napisz na WhatsApp</a></span>
         <span><a href="https://app.detaildesk.pl/">Logowanie dla studiów</a> · <a href="/regulamin/">Regulamin</a> · <a href="/prywatnosc/">Polityka prywatności</a></span>
       </footer>
+    </div>
+    <div class="mbar" data-mbar aria-hidden="true">
+      <a class="mbar-wa" href="https://wa.me/48691192432" rel="noopener" tabindex="-1" aria-label="Napisz na WhatsApp"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg></a>
+      <a class="mbar-cta" href="https://app.detaildesk.pl/rejestracja/" tabindex="-1">Wypróbuj 30 dni za darmo</a>
     </div>
     <script>
       // Kod polecający partnera: detaildesk.pl/?ref=KOD → zapamiętany na 30 dni i przekazywany do rejestracji (app.detaildesk.pl)
@@ -917,37 +1047,29 @@
             .then(function (d) {
               if (!d || !d.ok || typeof d.left !== 'number') return;
               $('[data-seats-txt]').innerHTML = seatsText(d.left, d.slots);
+              if (d.left > 0) { $('[data-founders-txt]').innerHTML = seatsText(d.left, d.slots).replace(/^Z/, 'z'); $('[data-founders]').hidden = false; }
               $$('.pips i', seats).forEach(function (p, j) { p.className = j < d.taken ? 'taken' : 'free'; });
               seats.classList.add('ready');
             })
             .catch(function () {});
         }
-        if (hasIO) { var sio = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { sio.disconnect(); loadSeats(); } }, { rootMargin: '800px 0px' }); sio.observe(seats); }
-        else loadSeats();
+        loadSeats(); // hero pokazuje liczbę wolnych miejsc od razu
 
-        // 7. kalkulator Booksy vs DetailDesk
-        var cn = $('#c-n'), cp = $('#c-p'), rate = 0.45, BOOKSY = 145, VAT = 1.23, DD = 49; // Booksy netto → brutto; DetailDesk zw. z VAT
-        function fill(r) { r.style.setProperty('--fill', ((r.value - r.min) / (r.max - r.min) * 100) + '%'); }
-        function calc() {
-          var n = +cn.value, p = +cp.value, sub = Math.round(BOOKSY * VAT * 100) / 100, prov = Math.round(rate * n * p * VAT * 100) / 100, bk = sub + prov, save = Math.max(0, bk - DD);
-          $('#o-n').textContent = n; $('#o-p').textContent = zl(p);
-          $('#r-b').textContent = zlg(bk);
-          $('#r-b-d').textContent = zlg(sub) + ' abonament + ' + zlg(prov) + ' prowizji Boost (z VAT)';
-          $('#r-m').textContent = zlg(save); $('#r-y').textContent = zlg(save * 12);
-          var max = Math.max(bk, DD);
-          $('#b-b').style.width = (bk / max * 100) + '%';
-          $('#b-d').style.width = Math.max(2, DD / max * 100) + '%';
-          fill(cn); fill(cp);
+        // menu (hamburger)
+        var top = $('header.top'), burger = $('[data-burger]');
+        function menu(open) { top.classList.toggle('open', open); burger.setAttribute('aria-expanded', open); burger.setAttribute('aria-label', open ? 'Zamknij menu' : 'Otwórz menu'); }
+        burger.addEventListener('click', function () { menu(!top.classList.contains('open')); });
+        $$('#menu a').forEach(function (a) { a.addEventListener('click', function () { menu(false); }); });
+        addEventListener('keydown', function (e) { if (e.key === 'Escape') menu(false); });
+
+        // pasek na telefonie: po hero, chowa się przy końcowym CTA i stopce
+        var mbar = $('[data-mbar]');
+        if (hasIO && mbar) {
+          var pastHero = false, nearEnd = false;
+          var upd = function () { var on = pastHero && !nearEnd; mbar.classList.toggle('show', on); mbar.setAttribute('aria-hidden', !on); $$('a', mbar).forEach(function (a) { a.tabIndex = on ? 0 : -1; }); };
+          new IntersectionObserver(function (es) { pastHero = !es[0].isIntersecting && es[0].boundingClientRect.top < 0; upd(); }).observe($('.hero .cta'));
+          new IntersectionObserver(function (es) { nearEnd = es.some(function (e) { return e.isIntersecting; }); upd(); }).observe($('#kontakt'));
         }
-        cn.addEventListener('input', calc); cp.addEventListener('input', calc);
-        $$('[data-rate]').forEach(function (b) {
-          b.addEventListener('click', function () {
-            rate = +b.getAttribute('data-rate');
-            $$('[data-rate]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
-            calc();
-          });
-        });
-        calc();
       })();
     </script>
   </body>
