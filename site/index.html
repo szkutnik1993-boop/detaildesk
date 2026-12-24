@@ -252,7 +252,7 @@
       .founders { margin: 14px 0 0; display: inline-block; font-size: 14px; color: #e9dcc0; background: var(--goldsoft); border: 1px solid rgba(201,164,92,.45); border-radius: 12px; padding: 9px 13px; }
       .founders b { color: var(--gold2); }
       .founders[hidden] { display: none; }
-      .by { display: flex; align-items: center; gap: 10px; margin-top: 16px; color: var(--gold); font-size: 14px; font-weight: 600; text-decoration: none; width: fit-content; }
+      .by { display: flex; align-items: center; gap: 10px; margin: 16px 0 0; color: var(--gold); font-size: 14px; font-weight: 600; text-decoration: none; width: fit-content; }
       .by i { width: 22px; height: 1px; background: var(--gold); }
       .sample { text-align: center; color: #7d828a; font-size: 12px; letter-spacing: .5px; margin: 10px 0 0; }
       /* ---------- protokół ---------- */
@@ -279,13 +279,6 @@
       .cmp .n { color: #8a8f97; } .cmp .n::before { content: '–'; }
       .fine { color: var(--muted); font-size: 12px; margin-top: 14px; line-height: 1.5; }
       .fine a { color: var(--muted); }
-      /* ---------- kto za tym stoi ---------- */
-      .kto { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 36px; align-items: center; }
-      .kto-img { margin: 0; }
-      .kto-img img { display: block; width: 100%; height: auto; border-radius: 20px; border: 1px solid var(--line); }
-      .kto-img figcaption { color: var(--muted); font-size: 13px; margin-top: 8px; }
-      .kto blockquote { margin: 6px 0 14px; font-size: 19px; line-height: 1.55; color: #e4e5e7; border-left: 2px solid var(--gold); padding-left: 18px; }
-      .sign { color: var(--gold); font-weight: 700; margin: 0; padding-left: 20px; }
       /* ---------- kontakt + pasek mobilny ---------- */
       .contact { margin-top: 34px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 22px; color: var(--muted); }
       .contact p { flex-basis: 100%; margin: 0; }
@@ -353,14 +346,14 @@
 
       @media (min-width: 861px) and (max-width: 1000px) { .wc-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
       @media (max-width: 860px) {
-        .hero, .split, .rysa, .kto { grid-template-columns: 1fr; }
+        .hero, .split, .rysa { grid-template-columns: 1fr; }
         .wc-list { grid-template-columns: 1fr; }
         .wc-list li { padding: 15px 0; }
         .wc-band { border: 0; background: none; border-radius: 0; overflow: visible; }
         .wc-band img { height: 190px; border-radius: 18px; border: 1px solid var(--line); }
         .wc-band::after { display: none; }
         .wc-head { position: static; margin-top: 22px; }
-        .rysa, .kto { gap: 24px; }
+        .rysa { gap: 24px; }
         .burger { display: grid; }
         .nav { display: none; position: absolute; top: 100%; left: -20px; right: -20px; flex-direction: column; align-items: stretch; gap: 0; padding: 6px 20px 18px; background: #111214; border-bottom: 1px solid var(--line); box-shadow: 0 20px 40px rgba(0,0,0,.5); }
         .top.open .nav { display: flex; }
@@ -431,7 +424,7 @@
           <a class="cta" href="https://app.detaildesk.pl/rejestracja/">Wypróbuj 30 dni za darmo →</a>
           <div class="micro">Bez karty · Bez umowy · Konfiguracja w 5 minut</div>
           <p class="founders" data-founders hidden>Oferta założycielska: <b>29 zł/mies. na zawsze</b> – <span data-founders-txt></span></p>
-          <a class="by" href="#kto"><i aria-hidden="true"></i>Zrobione przez detailera dla detailerów</a>
+          <p class="by"><i aria-hidden="true"></i>Zrobione przez detailera dla detailerów</p>
         </div>
         <div class="hero-phone">
           <div class="glow" aria-hidden="true"></div>
@@ -747,7 +740,7 @@
       <!-- W CENIE ABONAMENTU -->
       <section id="w-cenie" aria-labelledby="wc-h">
         <div class="wc-band rv">
-          <img src="/img/lampa-pas.webp" srcset="/img/lampa-pas-600.webp 600w, /img/lampa-pas.webp 840w" sizes="(max-width: 1080px) calc(100vw - 40px), 1040px" width="840" height="385" loading="lazy" decoding="async" alt="Czarny lakier po korekcie w świetle lampy inspekcyjnej – realizacja ARC Detailing" />
+          <img src="/img/reflektor-pas.webp" srcset="/img/reflektor-pas-600.webp 600w, /img/reflektor-pas.webp 840w" sizes="(max-width: 1080px) calc(100vw - 40px), 1040px" width="840" height="385" loading="lazy" decoding="async" alt="Czerwony lakier i reflektor po detailingu – realizacja ARC Detailing" />
           <div class="wc-head">
             <p class="kicker">W cenie abonamentu</p>
             <h2 id="wc-h">Wszystko w jednej cenie. <em>Bez prowizji, bez dopłat.</em></h2>
@@ -800,22 +793,6 @@
           </div>
         </div>
         <p class="vat">Cena końcowa, zwolnienie z VAT (art. 113 ust. 1)</p>
-      </section>
-
-      <!-- KTO ZA TYM STOI -->
-      <section id="kto" aria-labelledby="kto-h">
-        <div class="kto rv">
-          <figure class="kto-img">
-            <img src="/img/auto-po-600.webp" width="600" height="450" loading="lazy" decoding="async" alt="Granatowy lakier po korekcie w ARC Detailing – głęboki połysk" />
-            <figcaption>Korekta lakieru w ARC Detailing</figcaption>
-          </figure>
-          <div>
-            <p class="kicker">Kto za tym stoi</p>
-            <h2 id="kto-h">Zrobione przez detailera <em>dla detailerów</em></h2>
-            <blockquote>„Prowadzę studio ARC Detailing pod Płońskiem. DetailDesk zbudowałem, bo miałem dość zapytań z Messengera, zeszytu przy kasie i sporów o rysę przy odbiorze. Używam go codziennie u siebie.”</blockquote>
-            <p class="sign">Tomasz, ARC Detailing</p>
-          </div>
-        </div>
       </section>
 
       <!-- 8. FAQ -->
